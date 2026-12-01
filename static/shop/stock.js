@@ -6,12 +6,14 @@
 //  aiItems  할인을 받는 상품 id
 //  soldOut  일시품절 상품 id. 진열대에 '일시품절'이 붙고 담을 수 없다
 //  price    정해진 값 상품의 가격(원)
-// 상품 id: game web bot read song oracle research xpost dm ss0feat partner
+//  trial    시범가 상품 id. '시범가' 딱지와 안내 줄이 붙는다
+// 상품 id: game web bot draw read song oracle research xpost dm ss0feat partner aiimg
 window.STOCK = {
   "labor": 16000,
   "aiHour": 5000,
   "aiSale": 30,
   "aiItems": ["game", "web", "bot", "ss0feat"],
   "soldOut": [],
-  "price": {"song": 2000, "research": 10000, "xpost": 1000, "dm": 5000}
+  "price": {"song": 2000, "research": 10000, "xpost": 1000, "dm": 5000},
+  "trial": ["read"]
 };

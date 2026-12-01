@@ -29,8 +29,6 @@ img{max-width:100%}
 .booth{position:fixed;left:0;top:0;bottom:96px;width:var(--booth);z-index:10;display:flex;flex-direction:column;justify-content:space-between;padding:14px 18px 0;pointer-events:none}
 .booth>*{pointer-events:auto}
 .marquee{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
-.back{color:var(--cream);text-decoration:none;font-size:15px;background:var(--ink);padding:2px 10px;border-radius:var(--blob)}
-.back:hover{color:var(--yellow)}
 .sign{margin:2px 0 0;line-height:0;width:min(100%,300px);transform:rotate(-3deg);filter:drop-shadow(0 5px 0 rgba(0,0,0,.35))}
 .sign img{width:100%;height:auto}
 .sign-small{margin:0 0 0 14px;font:19px var(--label);color:var(--ink);background:var(--yellow);padding:0 12px;border-radius:var(--blob2);transform:rotate(2deg)}
@@ -436,6 +434,7 @@ html{scrollbar-gutter:stable} /* 창을 열어 스크롤을 잠가도 폭이 바
 
 /* 한눈에 보기(2안): 원통의 칸이 그대로 펼쳐진다. 따로 뜨던 목록판은 없앴다 */
 .stage.spreading .ring{visibility:visible}
+@media (max-width:640px){.stage.spreading .ring{clip-path:inset(0 -40px -2000px -40px)}} /* 휴대폰: 내리며 올라오는 칸이 위 탭·제목을 덮지 않게 */
 .stage.spreading .front{visibility:hidden}
 .ring .tongue{transition:opacity .3s}
 .stage.spreading .ring .tongue{opacity:0}
@@ -509,3 +508,11 @@ html{scrollbar-gutter:stable} /* 창을 열어 스크롤을 잠가도 폭이 바
 /* 진열대 이름표는 독도 그대로, 길면 칸 밖으로 조금 나가도 한 줄로(…로 자르지 않는다) */
 .ring .card .card-name{white-space:nowrap;max-width:none;overflow:visible}
 
+
+/* AI 이미지 생성: 화풍 고르기(화풍스튜 화풍마다 그림 한 장) */
+.style-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.style-pick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:3px solid var(--ink);background:var(--wall3);color:var(--cream);border-radius:var(--blob2);box-shadow:0 3px 0 var(--ink)}
+.style-pick button[aria-pressed=true]{background:var(--yellow);color:var(--ink)}
+.style-pick img,.style-pick .style-any{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--blob);background:#0004}
+.style-pick .style-any{display:grid;place-items:center;font:40px var(--disp)}
+.style-pick b{font:400 14px/1.15 var(--label);text-align:center;word-break:break-word}

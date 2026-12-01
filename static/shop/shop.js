@@ -6,8 +6,9 @@
 const STOCK = window.STOCK || {};
 const RATE = STOCK.labor ?? 13000, AI_RATE = STOCK.aiHour ?? 5000, HOUR = RATE + AI_RATE;
 const DRAW_HOUR = RATE * 2; // 그림 그리기는 시급의 두 배(시간당). labor를 바꾸면 따라 바뀐다
-const DRAW_STEPS = [1, 2, 3, 4, 5, 6, 7, 8];
+const DRAW_STEPS = [1, 2, 3, 5, 8, 12, 20, 30, 50, 75, 100];
 const SALE = (STOCK.aiSale ?? 0) / 100, AI_ITEMS = new Set(STOCK.aiItems || []), SOLD = new Set(STOCK.soldOut || []);
+const TRIAL = new Set(STOCK.trial ?? ['read']); // 시범가 상품(올투모로우 콘솔 재고·가격에서 켜고 끈다): 딱지와 안내 줄이 붙는다
 const DM_PRICE = STOCK.price?.dm ?? 5000;
 // 웹사이트 구간·봇 제작비는 시간당 25,000원 기준으로 짠 값이라 지금 시간당 값에 맞춰 1,000원 단위로 줄이거나 늘린다
 const scaled = v => Math.round(v * HOUR / 25000 / 1000) * 1000;
@@ -86,7 +87,7 @@ const ITEMS = [
   { id: 'ss0feat', cat: 'ss0', icon: 'gear', c: '#2fe0b0', kind: 'quote' },
   { id: 'draw', cat: 'make', icon: 'artist', c: '#ffc93c', kind: 'draw' }, // 그림 커미션 담당(덜 그려진 놈)이 곧 상품 그림
   { id: 'partner', cat: 'make', icon: 'partner', c: '#ff7ac0', kind: 'partner' },
-  { id: 'pix', cat: 'soon', icon: 'face', c: '#ff7ac0', soon: true },
+  { id: 'aiimg', cat: 'make', icon: 'face', c: '#ff7ac0', kind: 'aiimg', price: STOCK.price?.aiimg }, // 가격이 stock.js에 없으면 '검토 후 가격'. 화풍은 /shopdata/index.json(배포 때 화풍스튜에서)
   { id: 'giftgame', cat: 'soon', icon: 'gift', c: '#ff2e4d', soon: true, hidden: true }, // hidden: 입고 예정 칸에도 안 보임
   { id: 'aisetup', cat: 'soon', icon: 'setup', c: '#4ab8ff', soon: true, hidden: true },
   { id: 'playtest', cat: 'soon', icon: 'playtest', c: '#7a5cff', soon: true, hidden: true },
@@ -95,9 +96,10 @@ const ITEMS = [
 ];
 ITEMS.forEach(it => { const g = D.goods?.[it.id] || {};
   Object.assign(it, { name: g.name || it.id, sub: g.sub || '', priceText: g.price || '', desc: g.desc || '', field: g.field || '', hint: g.hint || '', unit: g.unit || '',
-    badge: g.badge ? [g.badge, it.badgeStyle || ''] : null, sold: SOLD.has(it.id), sale: AI_ITEMS.has(it.id) && SALE > 0 }); });
+    badge: TRIAL.has(it.id) ? [D.trialBadge || '시범가', 'trial'] : g.badge ? [g.badge, it.badgeStyle || ''] : null, sold: SOLD.has(it.id), sale: AI_ITEMS.has(it.id) && SALE > 0 }); });
 // 상품별 예시 칸("이걸로 뭐 할 건데?")
-const USES = Object.fromEntries(ITEMS.filter(it => D.goods?.[it.id]?.ask).map(it => [it.id, { q: D.goods[it.id].ask, ex: D.goods[it.id].examples || [] }]));
+const EX = window.EXAMPLES || {}; // examples.js(사용자가 고치는 파일)
+const USES = Object.fromEntries(ITEMS.filter(it => EX[it.id]?.ask).map(it => [it.id, { q: EX[it.id].ask, ex: EX[it.id].examples || [] }]));
 const named = (list, key) => list.map(o => ({ ...o, name: o.id, sub: '', ...pick(`detail.${key}.${o.id}`) }));
 const WEB_STEPS = [[.5, 10000], [1, 20000], [2, 35000], [3, 50000], [4, 65000], [5, 80000], [6, 100000]]
   .map(([h, p], i) => ({ h, p: scaled(p), title: '', desc: '', ...D.detail?.webSteps?.[i] }));
@@ -145,7 +147,7 @@ function say(text) {
    끌어도 돌고, 옆 칸을 누르면 그 칸이 앞으로 오고, 앞에 온 칸을 누르면 열린다.
    ScrollTrigger가 없으면 예전처럼 범주별 격자로 보여 준다. */
 const SHELF = CATS.flatMap(c => ITEMS.filter(i => i.cat === c.id && !i.soon));
-const ring = { pos: 0, target: 0, lap: 0, mix: 0, cards: [], st: null, front: -1, vel: 0 }; // lap: 끝에서 처음으로 넘어간 바퀴 수×n
+const ring = { pos: 0, target: 0, lap: 0, mix: 0, over: 0, pan: 0, cards: [], st: null, front: -1, vel: 0 }; // lap: 끝에서 처음으로 넘어간 바퀴 수×n
 function selectTab(id) {
   state.cat = id;
   $('#rail').querySelectorAll('.tab').forEach(t => t.setAttribute('aria-selected', String(t.dataset.cat === id)));
@@ -200,9 +202,12 @@ function renderRing() {
   const n = SHELF.length;
   // 휠(세로)은 원통을 돌리지 않고 페이지를 내린다. 진열대에서 내리면 그동안 판이 고정되고 칸들이 날아가 한눈에 펼쳐진다.
   // 끝까지 펼친 뒤 더 내리면 아래 칸(똘라따무)으로 넘어가고, 올리면 다시 원통으로 접힌다.
-  ring.st = ScrollTrigger.create({ trigger: stage, start: 'top top', end: () => '+=' + Math.round(innerHeight * .9), pin: true, pinSpacing: true, scrub: REDUCED ? true : .5,
-    onUpdate: self => { const m = gsap.parseEase('power2.inOut')(Math.min(1, self.progress / .8));
+  // 휴대폰은 펼친 칸이 한 화면보다 길어서(ring.over), 다 펼친 뒤 더 내리는 만큼 칸들이 위로 올라온다(ring.pan)
+  ring.st = ScrollTrigger.create({ trigger: stage, start: 'top top', pin: true, pinSpacing: true, scrub: REDUCED ? true : .5,
+    end: () => { ring.layout = spreadLayout(); ring.layoutW = wrap.clientWidth; return '+=' + Math.round(innerHeight * .9 + ring.over); },
+    onUpdate: self => { const sd = innerHeight * .72, px = self.scroll() - self.start, m = gsap.parseEase('power2.inOut')(Math.min(1, px / sd));
       if (m > 0 && !ring.layout) ring.layout = spreadLayout();
+      ring.pan = Math.min(ring.over, Math.max(0, px - sd));
       ring.mix = m; spreadState(m > .5); } });
   // 옆으로 미는 휠(트랙패드·가로 휠)은 원통을 돌린다
   let wx = 0, wt = null;
@@ -248,9 +253,18 @@ function spreadState(on) {
 }
 // 칸 크기에 맞춰 가장 크게 보이는 열 수를 고른다. 아래 설명판 자리까지 쓴다
 function spreadLayout() {
+  if (!ring.cards.length) { ring.over = 0; return []; }
   const u = ring.ui, n = ring.cards.length, W = u.wrap.clientWidth;
   const cw = ring.cards[0].offsetWidth, ch = ring.cards[0].offsetHeight * 1.12 + 30; // 펼치면 이름표·가격표가 다 보여서 칸이 조금 길어진다
   const top = 6, H = u.wrap.clientHeight + u.front.offsetHeight - 6, oy = u.wrap.clientHeight * .52;
+  ring.over = 0;
+  if (W < 640) { // 휴대폰: 한 화면에 다 넣으면 칸이 너무 작아서 두 줄로 크게 펼치고, 넘치는 만큼은 내려서 본다
+    const cols = 2, s = Math.min(1, W / cols / cw * .96), cellW = W / cols, cellH = (ring.cards[0].offsetHeight * 1.05 + 24) * s,
+      foot = document.querySelector('footer')?.offsetHeight || 0, vis = innerHeight - u.wrap.getBoundingClientRect().top + u.stage.getBoundingClientRect().top - foot;
+    ring.over = Math.max(0, top + cellH * Math.ceil(n / cols) - vis + 20);
+    return ring.cards.map((c, i) => { const row = Math.floor(i / cols), inRow = Math.min(cols, n - row * cols), col = i % cols;
+      return { x: (col - (inRow - 1) / 2) * cellW, y: top + cellH * (row + .5) - oy, z: 0, ry: 0, rz: ((i * 37) % 7 - 3) * .8, sc: s, op: 1, br: 1, zi: 60, pe: '' }; });
+  }
   let best = { s: 0 };
   for (let cols = 3; cols <= 6; cols++) {
     const rows = Math.ceil(n / cols), s = Math.min(1, W / cols / cw * .94, H / rows / ch * .96);
@@ -278,7 +292,7 @@ function ringTick() {
   document.querySelectorAll('.ring .card:not(.is-front) img[data-icon]').forEach(m => { const k = m.dataset.icon; if (FRAMED.has(k) && !m.src.endsWith(IMG(`${k}_f1`))) m.src = IMG(`${k}_f1`); });
   const n = ring.cards.length; if (!n) return;
   // 멈춰 있으면 다시 그리지 않는다(앞 칸의 둥실거림은 CSS가 한다)
-  if (ring.pos === ring.target && Math.abs(ring.vel) < 1e-4 && ring.drawn === ring.pos && ring.mixDrawn === ring.mix && ring.W === ring.ui.wrap.clientWidth && ring.H === ring.ui.wrap.clientHeight) return;
+  if (ring.pos === ring.target && Math.abs(ring.vel) < 1e-4 && ring.drawn === ring.pos && ring.mixDrawn === ring.mix && ring.panDrawn === ring.pan && ring.W === ring.ui.wrap.clientWidth && ring.H === ring.ui.wrap.clientHeight) return;
   const before = ring.pos;
   ring.pos += (ring.target - ring.pos) * (REDUCED ? 1 : .12);
   if (Math.abs(ring.target - ring.pos) < .0005) ring.pos = ring.target;
@@ -301,7 +315,7 @@ function ringTick() {
     if (ring.mix > 0 && ring.layout) {
       const k = Math.max(0, Math.min(1, ring.mix * 1.5 - i / n * .5)), q = ring.layout[i], L = (u, v) => u + (v - u) * k; // 칸마다 조금씩 늦게
       const lift = Math.sin(k * Math.PI) * -60; // 날아가는 동안 위로 붕 떴다 내려앉는다
-      p = { x: L(p.x, q.x), y: L(p.y, q.y) + lift, z: L(p.z, q.z) + Math.sin(k * Math.PI) * 120, ry: L(p.ry, q.ry) + Math.sin(k * Math.PI) * .6, rz: L(p.rz, q.rz), sc: L(p.sc, q.sc),
+      p = { x: L(p.x, q.x), y: L(p.y, q.y - ring.pan) + lift, z: L(p.z, q.z) + Math.sin(k * Math.PI) * 120, ry: L(p.ry, q.ry) + Math.sin(k * Math.PI) * .6, rz: L(p.rz, q.rz), sc: L(p.sc, q.sc),
         op: L(p.op, q.op), br: L(p.br, q.br), zi: k > .5 ? q.zi : p.zi, pe: k > .5 ? q.pe : p.pe };
     }
     c.style.transform = `translate(-50%,-50%) translate3d(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px,${p.z.toFixed(1)}px) rotateY(${p.ry.toFixed(3)}rad) rotateZ(${p.rz.toFixed(2)}deg) scale(${p.sc.toFixed(3)})`;
@@ -313,7 +327,7 @@ function ringTick() {
   const hide = Math.max(0, 1 - ring.mix * 2.5);
   ring.ui.front.style.opacity = ring.ui.bar.style.opacity = hide.toFixed(2);
   ring.ui.front.style.pointerEvents = ring.ui.bar.style.pointerEvents = hide < .5 ? 'none' : '';
-  ring.drawn = ring.pos; ring.mixDrawn = ring.mix; ring.W = W; ring.H = H;
+  ring.drawn = ring.pos; ring.mixDrawn = ring.mix; ring.panDrawn = ring.pan; ring.W = W; ring.H = H;
   const f = ((Math.round(ring.pos) % n) + n) % n;
   if (f !== ring.front) ringFront(f);
 }
@@ -382,8 +396,9 @@ function unpeek() {
 }
 addEventListener('scroll', () => { if (peekFor) unpeek(); }, { passive: true }); // 진열대가 돌면 칸이 움직이니 닫는다
 function renderExtras() {
-  const soon = el('section', { class: 'extra' }, [el('div', { class: 'shelf-head' }, [el('h2', {}, sign('soon', T('extras.soonTitle'))), el('p', { text: T('extras.soonSub') })]),
-    el('div', { class: 'grid' }, ITEMS.filter(i => i.soon && !i.hidden).map(it => makeCard(it)))]);
+  const soonItems = ITEMS.filter(i => i.soon && !i.hidden);
+  const soon = !soonItems.length ? '' : el('section', { class: 'extra' }, [el('div', { class: 'shelf-head' }, [el('h2', {}, sign('soon', T('extras.soonTitle'))), el('p', { text: T('extras.soonSub') })]),
+    el('div', { class: 'grid' }, soonItems.map(it => makeCard(it)))]);
   const hall = el('section', { class: 'extra' }, [el('div', { class: 'shelf-head' }, [el('h2', {}, sign('hall', T('extras.hallTitle'))), el('p', { text: T('extras.hallSub') })])]);
   $('#extras').replaceChildren(soon, hall);
   renderHall(hall);
@@ -501,8 +516,8 @@ function updatePrice() { const it = state.item, d = state.draft; PRICE[it.kind]?
 // 장바구니에 넣을 한 줄. 빠진 게 있으면 그 이유(말풍선 키)를 돌려준다
 function entryOf(it, d) {
   if (it.kind === 'read' && !d.chars) return 'needText';
-  if ((it.kind === 'quote' || it.kind === 'text' || it.kind === 'partner' || it.kind === 'draw') && !d.note.trim()) return 'needNote';
-  return { item: it, price: d.price, sum: summary(it, d), note: d.note.trim(), hours: d.hours, monthly: it.kind === 'bot' ? d.tier.month : 0 };
+  if ((it.kind === 'quote' || it.kind === 'text' || it.kind === 'partner' || it.kind === 'draw' || it.kind === 'aiimg') && !d.note.trim()) return 'needNote';
+  return { item: it, price: d.price, sum: summary(it, d), note: d.note.trim(), hours: d.hours, style: d.style, monthly: it.kind === 'bot' ? d.tier.month : 0 };
 }
 // 담아 둔 걸 고치는 중이면 바꾸는 대로 장바구니에 바로 반영한다(따로 누를 단추가 없다)
 function autoSave() {
@@ -628,6 +643,11 @@ function hitstop(knob) {
 }
 
 let tinGames = [];
+// 블로그 게임 목록·화풍 목록(Hugo가 배포 때 만든다: content/shopdata, layouts/shopdata/list.json). 로컬 미리보기에는 없다
+let shopData = { games: [], styles: [] };
+// 블로그 게임 중 세로 화면인 것(나머지는 가로 16:9로 띄운다)
+const PLAY_ASPECT = { 'speed-tofu': '9/16', 'off-screen': '9/16', 'shrine-stone': '9/16', 'tiny-planet': '9/16', 'blade-path': '9/16' };
+const shopDataReady = fetch('/shopdata/index.json').then(r => r.ok ? r.json() : null).then(j => { if (j) shopData = j; }).catch(() => {});
 fetch('tin/manifest.json').then(r => r.ok ? r.json() : []).then(j => { tinGames = j; }).catch(() => {});
 // h시간 이하로 만든 게임 가운데 가장 오래 걸린 것
 function gameAt(h) {
@@ -654,7 +674,11 @@ const BUILD = {
       } });
     body.append(el('div', { class: 'box' }, brk));
     // 웹에서 바로 되는 게임(manifest의 play 주소)
-    const playable = tinGames.filter(g => g.play);
+    // 상점 manifest의 게임 + 블로그 게임 목록에서 아직 없는 게임(게임이 늘면 저절로 들어온다)
+    const bare = u => String(u || '').replace(/^https:\/\/innollia\.github\.io/, '').split('?')[0];
+    const known = new Set(tinGames.map(g => bare(g.play)).filter(Boolean));
+    const playable = [...tinGames.filter(g => g.play), ...(shopData.games || []).filter(g => !known.has(bare(g.play)))
+      .map(g => ({ id: g.id, name: g.name, genre: '', play: g.play, aspect: PLAY_ASPECT[g.id] || '16/9' }))];
     if (playable.length) {
       const player = el('div', { class: 'player' });
       body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.webGamesTitle') }),
@@ -680,7 +704,7 @@ const BUILD = {
     const t = noteField(body, it.field, it.hint);
     const recount = () => { state.draft.chars = [...t.value].filter(c => c !== '\n' && c !== '\r').length; count.textContent = state.draft.chars.toLocaleString(); updatePrice(); };
     t.addEventListener('input', recount);
-    body.append(el('p', { class: 'note' }, F('detail.readCount', { 글자: count })));
+    body.append(el('p', { class: 'note' }, [...F('detail.readCount', { 글자: count }), TRIAL.has('read') ? T('detail.readTrial') : '']));
     state.draft.chars = 0; if (t.value) recount();
   },
   qty(body, it) {
@@ -720,11 +744,24 @@ const BUILD = {
     const line = el('p', { text: T('detail.artistHello') });
     body.append(el('div', { class: 'box artist' }, [icon('artist', 'artist-img'),
       el('div', { class: 'artist-bubble' }, [el('b', { text: T('detail.artistName') }), line])]));
-    timeBar(body, { steps: DRAW_STEPS, min: 1, max: 8, scale: 'lin', start: state.draft.prev?.hours || 1, fmt: h => h + 'h',
+    timeBar(body, { steps: DRAW_STEPS, min: 1, max: 100, scale: 'log', start: state.draft.prev?.hours || 1, fmt: h => h + 'h',
       card: h => ({ head: T('detail.hoursN', { 시간: h }), title: won(h * DRAW_HOUR) }),
       onChange: (h, crossed) => { if (crossed) line.textContent = T('detail.artistHours', { 시간: h, 가격: won(h * DRAW_HOUR) });
         state.draft.hours = h; updatePrice(); } });
     noteField(body, it.field, it.hint);
+  },
+  aiimg(body, it) {
+    const styles = shopData.styles || [], pretty = id => id.replace(/_/g, ' ');
+    state.draft.style = state.draft.prev?.style ?? null;
+    if (styles.length) {
+      const grid = el('div', { class: 'style-pick' });
+      const pick = (id, b) => { state.draft.style = id; grid.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); autoSave(); };
+      const any = el('button', { type: 'button', 'aria-pressed': String(!state.draft.style), onclick: () => pick(null, any) }, [el('span', { class: 'style-any', text: '?' }), el('b', { text: T('detail.styleAny') })]);
+      grid.append(any, ...styles.map(st => { const b = el('button', { type: 'button', title: st.desc || '', 'aria-pressed': String(state.draft.style === st.id), onclick: () => pick(st.id, b) },
+        [el('img', { src: st.thumbs?.[0] || '', alt: '', loading: 'lazy' }), el('b', { text: pretty(st.id) })]); return b; }));
+      body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.styleTitle', { 개수: styles.length }) }), grid]));
+    }
+    if (it.price != null) BUILD.qty(body, it); else noteField(body, it.field, it.hint);
   },
   quote(body, it) {
     state.draft.kindSel = was(FEAT_KINDS) || FEAT_KINDS[0];
@@ -754,6 +791,7 @@ const PRICE = {
     if (p) p.textContent = T(free ? 'detail.dmFreeYes' : 'detail.dmFreeNo');
     setPrice(free ? 0 : DM_PRICE, T(free ? 'detail.dmFreePrice' : 'detail.price')); },
   quote: () => setPrice(0, T('detail.featPrice'), T('detail.featWait')),
+  aiimg: (it, d) => it.price != null ? setPrice(it.price * (d.qty || 1)) : setPrice(0, T('detail.featPrice'), T('detail.featWait')),
   bot: (it, d) => setPrice(deal(it, d.tier.build), T('detail.botPrice', { 월: won(d.tier.month) }), undefined, d.tier.build),
 };
 function summary(it, d) {
@@ -765,6 +803,7 @@ function summary(it, d) {
     case 'pwyw': return T('detail.paySum');
     case 'partner': return T('detail.partnerPrice');
     case 'quote': return d.kindSel.name;
+    case 'aiimg': return [d.style ? d.style.replace(/_/g, ' ') : T('detail.styleAny'), it.price != null ? `${d.qty}${it.unit}` : ''].filter(Boolean).join(' · ');
     case 'bot': return T('detail.botSum', { 등급: d.tier.name, 월: won(d.tier.month) });
     default: return '';
   }
@@ -820,7 +859,7 @@ function pileSpot(i) {
 function priced(c) { return c.item.id === 'dm' ? (state.cart.some(x => x.item.id !== 'dm') ? 0 : DM_PRICE) : c.price; }
 const CART_KEY = 'bongbongbong-cart';
 function saveCart() {
-  try { localStorage.setItem(CART_KEY, JSON.stringify(state.cart.map(c => ({ id: c.item.id, price: c.price, sum: c.sum, note: c.note, hours: c.hours, monthly: c.monthly })))); } catch {}
+  try { localStorage.setItem(CART_KEY, JSON.stringify(state.cart.map(c => ({ id: c.item.id, price: c.price, sum: c.sum, note: c.note, hours: c.hours, style: c.style, monthly: c.monthly })))); } catch {}
 }
 function loadCart() {
   let saved = [];
@@ -831,7 +870,7 @@ function loadCart() {
     if (item?.kind === 'hours' && s.hours) s.price = deal(item, s.hours * HOUR);
     if (item?.kind === 'web' && s.hours) s.price = deal(item, (WEB_STEPS.find(w => w.h === s.hours) || WEB_STEPS[0]).p);
     if (item?.kind === 'draw' && s.hours) s.price = s.hours * DRAW_HOUR; // 시급이 바뀌었으면 담아 둔 그림 값도 따라간다
-    if (item) state.cart.push({ key: ++seq, item, price: s.price || 0, sum: s.sum || '', note: s.note || '', hours: s.hours, monthly: s.monthly || 0 });
+    if (item) state.cart.push({ key: ++seq, item, price: s.price || 0, sum: s.sum || '', note: s.note || '', hours: s.hours, style: s.style, monthly: s.monthly || 0 });
   }
 }
 function removeFromCart(c) {
