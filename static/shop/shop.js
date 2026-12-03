@@ -516,7 +516,6 @@ function updatePrice() { const it = state.item, d = state.draft; PRICE[it.kind]?
 // 장바구니에 넣을 한 줄. 빠진 게 있으면 그 이유(말풍선 키)를 돌려준다
 function entryOf(it, d) {
   if (it.kind === 'read' && !d.chars) return 'needText';
-  if ((it.kind === 'quote' || it.kind === 'text' || it.kind === 'partner' || it.kind === 'draw' || it.kind === 'aiimg') && !d.note.trim()) return 'needNote';
   return { item: it, price: d.price, sum: summary(it, d), note: d.note.trim(), hours: d.hours, style: d.style, monthly: it.kind === 'bot' ? d.tier.month : 0 };
 }
 // 담아 둔 걸 고치는 중이면 바꾸는 대로 장바구니에 바로 반영한다(따로 누를 단추가 없다)
