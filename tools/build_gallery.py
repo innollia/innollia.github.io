@@ -9,12 +9,12 @@ from PIL import Image
 
 Image.MAX_IMAGE_PIXELS = None
 IMG = {'.png', '.jpg', '.jpeg', '.webp', '.gif'}
-ROOTS = ('styles', 'texture3d', 'gallery')
+ROOTS = ('styles', 'texture3d', 'works', 'usages')
 # 남의 그림(참고 자료)은 공개 페이지에 올리지 않는다
 SKIP_DIRS = {'.git', 'refs', 'references', 'in'}
 THUMB, FULL = 360, 1600
 OUT_IMG, OUT_JSON = Path('static/gallery-img'), Path('data/gallery.json')
-ROOT_LABEL = {'styles': '화풍', 'texture3d': '3D 텍스처', 'gallery': '작업물'}
+ROOT_LABEL = {'styles': '화풍', 'texture3d': '3D 텍스처', 'works': '작업물', 'usages': '작업물'}
 
 
 def blurb(path):
@@ -52,7 +52,7 @@ def main(src):
 
     OUT_IMG.mkdir(parents=True, exist_ok=True)
     OUT_JSON.parent.mkdir(exist_ok=True)
-    out = []
+    out, seen = [], set()  # 같은 그림이 여러 자리에 있으면 처음 한 번만
     for key, files in sorted(groups.items()):
         base = src.joinpath(*key)
         readmes = sorted(base.rglob('README.md'), key=lambda r: (len(r.parts), str(r)))
@@ -61,6 +61,8 @@ def main(src):
         for p in files:
             rel = p.relative_to(base)
             name = hashlib.sha1(p.read_bytes()).hexdigest()[:16]
+            if name in seen: continue
+            seen.add(name)
             full, thumb = OUT_IMG / f'{name}.webp', OUT_IMG / f'{name}_t.webp'
             try:
                 if not full.exists(): save(p, full, FULL)
@@ -68,7 +70,7 @@ def main(src):
                 with Image.open(thumb) as t: w, h = t.size
             except OSError as e:
                 print('건너뜀', p, e); continue
-            items.append({'name': p.stem, 'path': rel.parent.as_posix(), 'full': full.name, 'thumb': thumb.name, 'w': w, 'h': h})
+            items.append({'name': p.parent.name if p.stem == 'image' else p.stem, 'path': rel.parent.as_posix(), 'full': full.name, 'thumb': thumb.name, 'w': w, 'h': h})
         if items:
             out.append({'root': ROOT_LABEL[key[0]], 'name': key[1], 'id': '-'.join(key), 'desc': desc, 'items': items})
     OUT_JSON.write_text(json.dumps(out, ensure_ascii=False), encoding='utf-8')
