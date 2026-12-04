@@ -89,9 +89,9 @@ const ITEMS = [
   { id: 'draw', cat: 'make', icon: 'artist', c: '#ffc93c', kind: 'draw' }, // 그림 커미션 담당(덜 그려진 놈)이 곧 상품 그림
   { id: 'partner', cat: 'make', icon: 'partner', c: '#ff7ac0', kind: 'partner' },
   { id: 'aiimg', cat: 'make', icon: 'face', c: '#ff7ac0', kind: 'aiimg', price: STOCK.price?.aiimg }, // 가격이 stock.js에 없으면 '검토 후 가격'. 화풍은 /shopdata/index.json(배포 때 화풍스튜에서)
-  { id: 'namjang', cat: 'me', icon: null, c: '#4ab8ff', kind: 'ask', price: STOCK.price?.namjang }, // 가격이 stock.js에 없으면 '검토 후 가격'
-  { id: 'yeojang', cat: 'me', icon: null, c: '#ff7ac0', kind: 'ask', price: STOCK.price?.yeojang }, // 남장과 다른 상품(사용자 12-04)
-  { id: 'potato', cat: 'me', icon: null, c: '#ffc93c', kind: 'tip' }, // 그냥 후원. 값은 손님 마음
+  { id: 'namjang', cat: 'me', icon: 'namjang', c: '#4ab8ff', kind: 'ask', price: STOCK.price?.namjang }, // 가격이 stock.js에 없으면 '검토 후 가격'
+  { id: 'yeojang', cat: 'me', icon: 'yeojang', c: '#ff7ac0', kind: 'ask', price: STOCK.price?.yeojang }, // 남장과 다른 상품(사용자 12-04)
+  { id: 'potato', cat: 'me', icon: 'potato', c: '#ffc93c', kind: 'tip' }, // 그냥 후원. 값은 손님 마음
   { id: 'giftgame', cat: 'soon', icon: 'gift', c: '#ff2e4d', soon: true, hidden: true }, // hidden: 입고 예정 칸에도 안 보임
   { id: 'aisetup', cat: 'soon', icon: 'setup', c: '#4ab8ff', soon: true, hidden: true },
   { id: 'playtest', cat: 'soon', icon: 'playtest', c: '#7a5cff', soon: true, hidden: true },
