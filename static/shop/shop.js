@@ -68,11 +68,12 @@ if (!REDUCED) {
     document.querySelectorAll('.ring .card.is-front img[data-icon], #detail img[data-icon]').forEach((m, j) => { const k = m.dataset.icon; if (FRAMED.has(k)) m.src = IMG(`${k}_f${SEQ[(tick + j) % 4]}`); });
   }, 143);
 }
-const sign = (k, text) => el('img', { src: IMG(`sign_${k}`), alt: text, class: 'sign-img' });
+const SIGNS = new Set(['make', 'voice', 'brain', 'ss0', 'soon', 'hall', 'order']); // 간판 그림이 있는 것. 없으면 글자 간판
+const sign = (k, text) => SIGNS.has(k) ? el('img', { src: IMG(`sign_${k}`), alt: text, class: 'sign-img' }) : el('span', { class: 'sign-txt', text });
 const img = (k, cls = '') => el('img', { src: IMG(k), alt: '', class: cls, loading: 'lazy', decoding: 'async' });
 
 /* ── 상품 ── */
-const CATS = ['make', 'voice', 'brain', 'ss0'].map(id => ({ id, name: id, sub: '', ...D.cats?.[id] }));
+const CATS = ['make', 'voice', 'brain', 'ss0', 'me'].map(id => ({ id, name: id, sub: '', ...D.cats?.[id] }));
 // 이름·설명·값 글은 dialogue.js의 goods에 있다. 여기는 계산에 쓰는 값만
 const ITEMS = [
   { id: 'game', cat: 'make', icon: 'game', c: '#7a5cff', badgeStyle: 'hot', kind: 'hours' },
@@ -88,6 +89,9 @@ const ITEMS = [
   { id: 'draw', cat: 'make', icon: 'artist', c: '#ffc93c', kind: 'draw' }, // 그림 커미션 담당(덜 그려진 놈)이 곧 상품 그림
   { id: 'partner', cat: 'make', icon: 'partner', c: '#ff7ac0', kind: 'partner' },
   { id: 'aiimg', cat: 'make', icon: 'face', c: '#ff7ac0', kind: 'aiimg', price: STOCK.price?.aiimg }, // 가격이 stock.js에 없으면 '검토 후 가격'. 화풍은 /shopdata/index.json(배포 때 화풍스튜에서)
+  { id: 'namjang', cat: 'me', icon: null, c: '#4ab8ff', kind: 'ask', price: STOCK.price?.namjang }, // 가격이 stock.js에 없으면 '검토 후 가격'
+  { id: 'yeojang', cat: 'me', icon: null, c: '#ff7ac0', kind: 'ask', price: STOCK.price?.yeojang }, // 남장과 다른 상품(사용자 12-04)
+  { id: 'potato', cat: 'me', icon: null, c: '#ffc93c', kind: 'tip' }, // 그냥 후원. 값은 손님 마음
   { id: 'giftgame', cat: 'soon', icon: 'gift', c: '#ff2e4d', soon: true, hidden: true }, // hidden: 입고 예정 칸에도 안 보임
   { id: 'aisetup', cat: 'soon', icon: 'setup', c: '#4ab8ff', soon: true, hidden: true },
   { id: 'playtest', cat: 'soon', icon: 'playtest', c: '#7a5cff', soon: true, hidden: true },
@@ -109,7 +113,7 @@ const BOT_TIERS = named([{ id: 'mini', build: 30000, month: 3000 }, { id: 'work'
 // 값이 숫자로 정해지는 상품은 가격표 글을 숫자에서 만든다(dialogue.js의 price는 나머지 상품에만 쓰인다)
 { const first = { hours: HOUR, draw: DRAW_HOUR, web: WEB_STEPS[0].p, bot: BOT_TIERS[0].build };
   ITEMS.forEach(it => { const g = D.goods?.[it.id] || {};
-    if (first[it.kind] != null) { const v = first[it.kind]; it.listText = T(['hours', 'draw'].includes(it.kind) ? 'detail.perHour' : 'detail.from', { 가격: won(v) }); it.priceText = T(['hours', 'draw'].includes(it.kind) ? 'detail.perHour' : 'detail.from', { 가격: won(deal(it, v)) }); }
+    if (first[it.kind] != null) { const v = first[it.kind]; it.listText = T('detail.from', { 가격: won(v) }); it.priceText = T('detail.from', { 가격: won(deal(it, v)) }); } // 시간당 값은 보이지 않는다(사용자 12-04)
     else if (it.price != null) it.priceText = won(it.price);
     else if (it.kind === 'dm') it.priceText = won(DM_PRICE);
     if (!it.sale) it.listText = ''; }); }
@@ -525,6 +529,15 @@ function autoSave() {
   const e = entryOf(state.item, d); if (typeof e === 'string') return; // 비운 채로는 옛 내용을 지키고 있는다
   Object.assign(c, e); renderCart();
 }
+// 값을 손님이 정하는 상품(신탁, 감자 사주기)의 금액 칸
+function payBox(body, vals) {
+  state.draft.amount = state.draft.prev?.price ?? vals[0];
+  const input = el('input', { type: 'number', min: '0', step: '500', value: String(state.draft.amount), 'aria-label': T('detail.payInput'), oninput: e => { state.draft.amount = Math.max(0, Number(e.target.value) || 0); e.target.closest('.box').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.v) === state.draft.amount))); updatePrice(); } });
+    body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.payTitle') }),
+      chips(vals.map(v => ({ id: v, name: won(v), sub: T(v ? (v >= 10000 ? 'detail.payBig' : 'detail.paySmall') : 'detail.payZero') })), state.draft.amount,
+        o => { state.draft.amount = o.id; input.value = o.id; updatePrice(); }),
+      el('p', { class: 'note', style: 'margin:10px 0 6px', text: T('detail.payInput') }), input]));
+}
 function noteField(body, label, ph = '') {
   const t = el('textarea', { placeholder: ph, oninput: e => { state.draft.note = e.target.value; autoSave(); } });
   t.value = state.draft.note;
@@ -668,7 +681,7 @@ const BUILD = {
         const line = T(!g ? 'hours' : n === h ? 'hoursExact' : 'hoursMore', { 시간: h, 게임: g?.name, 걸린: n });
         if (crossed) say(line); else sayNow(line); // 말풍선이 옛 시간을 붙들고 있지 않게
         state.draft.hours = h;
-        brk.innerHTML = T(it.sale ? 'detail.gameBreakdownSale' : 'detail.gameBreakdown', { 시급: won(RATE), AI: won(AI_RATE), 시간: h, 정가: won(h * HOUR), 할인: Math.round(SALE * 100), 합계: won(deal(it, h * HOUR)) });
+        brk.innerHTML = T(it.sale ? 'detail.gameBreakdownSale' : 'detail.gameBreakdown', { 시간: h, 정가: won(h * HOUR), 할인: Math.round(SALE * 100), 합계: won(deal(it, h * HOUR)) });
         updatePrice();
       } });
     body.append(el('div', { class: 'box' }, brk));
@@ -724,16 +737,13 @@ const BUILD = {
     noteField(body, it.field, it.hint);
   },
   pwyw(body, it) {
-    state.draft.amount = state.draft.prev?.price || 0;
-    const input = el('input', { type: 'number', min: '0', step: '500', value: String(state.draft.amount), 'aria-label': T('detail.payInput'), oninput: e => { state.draft.amount = Math.max(0, Number(e.target.value) || 0); e.target.closest('.box').querySelectorAll('.chip').forEach(c => c.setAttribute('aria-pressed', String(Number(c.dataset.v) === state.draft.amount))); updatePrice(); } });
-    body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.payTitle') }),
-      chips([0, 1000, 5000, 10000, 30000].map(v => ({ id: v, name: won(v), sub: T(v ? (v >= 10000 ? 'detail.payBig' : 'detail.paySmall') : 'detail.payZero') })), state.draft.amount,
-        o => { state.draft.amount = o.id; input.value = o.id; updatePrice(); }),
-      el('p', { class: 'note', style: 'margin:10px 0 6px', text: T('detail.payInput') }), input]));
+    payBox(body, [0, 1000, 5000, 10000, 30000]);
     noteField(body, it.field, it.hint);
     // 말풍선 점술 답의 출처(CC BY 4.0은 출처를 보이는 곳에 밝혀야 한다)
     body.append(el('p', { class: 'note' }, F('detail.oracleCredit', { 링크: el('a', { href: 'https://github.com/bmc/fortunes', target: '_blank', rel: 'noopener', text: 'bmc/fortunes' }) })));
   },
+  tip(body, it) { payBox(body, [1000, 3000, 5000, 10000, 30000]); noteField(body, it.field, it.hint); },
+  ask(body, it) { if (it.price != null) BUILD.qty(body, it); else noteField(body, it.field, it.hint); },
   dm(body) {
     body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.dmFreeTitle') }), el('p', { style: 'margin:0', id: 'dm-free' })]),
       el('div', { class: 'box' }, [el('h3', { text: T('detail.dmHowTitle') }), el('p', { style: 'margin:0;white-space:pre-line', text: T('detail.dmHow') })]));
@@ -786,6 +796,8 @@ const PRICE = {
   text: (it, d) => setPrice(it.price),
   partner: () => setPrice(0, T('detail.partnerPrice'), T('detail.partnerZero')),
   pwyw: (it, d) => setPrice(d.amount, T('detail.payPrice')),
+  tip: (it, d) => setPrice(d.amount, T('detail.payPrice')),
+  ask: (it, d) => it.price != null ? setPrice(it.price * (d.qty || 1)) : setPrice(0, T('detail.featPrice'), T('detail.featWait')),
   dm: (it, d) => { const free = otherInCart(); const p = $('#dm-free');
     if (p) p.textContent = T(free ? 'detail.dmFreeYes' : 'detail.dmFreeNo');
     setPrice(free ? 0 : DM_PRICE, T(free ? 'detail.dmFreePrice' : 'detail.price')); },
@@ -799,7 +811,8 @@ function summary(it, d) {
     case 'web': return d.hours < 1 ? T('detail.halfHour') : T('detail.hoursN', { 시간: d.hours });
     case 'read': return T('detail.readSum', { 등급: d.tier.name, 글자: (d.chars || 0).toLocaleString() });
     case 'qty': return `${d.qty}${it.unit}`;
-    case 'pwyw': return T('detail.paySum');
+    case 'pwyw': case 'tip': return T('detail.paySum');
+    case 'ask': return it.price != null ? `${d.qty}${it.unit}` : '';
     case 'partner': return T('detail.partnerPrice');
     case 'quote': return d.kindSel.name;
     case 'aiimg': return [d.style ? d.style.replace(/_/g, ' ') : T('detail.styleAny'), it.price != null ? `${d.qty}${it.unit}` : ''].filter(Boolean).join(' · ');
@@ -855,6 +868,8 @@ function pileSpot(i) {
 }
 
 /* ── 장바구니 (새로고침해도 남게 localStorage에 둔다) ── */
+// 값이 아직 안 정해져 이놀아안이 견적을 내는 줄(장바구니·주문서에 0원 대신 '견적')
+const quoted = c => c.item.kind === 'quote' || (['aiimg', 'ask'].includes(c.item.kind) && c.item.price == null);
 function priced(c) { return c.item.id === 'dm' ? (state.cart.some(x => x.item.id !== 'dm') ? 0 : DM_PRICE) : c.price; }
 const CART_KEY = 'bongbongbong-cart';
 function saveCart() {
@@ -884,7 +899,7 @@ function renderCart() {
   if (!state.cart.length) list.append(el('li', { class: 'cart-empty', text: T('cart.empty') }));
   // 담은 것은 목록이 아니라 더미로 쌓인다. 그림을 누르면 고치고, 주문하기를 누르면 주문서에서 다 볼 수 있다
   state.cart.forEach((c, i) => { const p = pileSpot(i);
-    const label = `${c.item.name}${c.sum ? ` ${c.sum}` : ''} · ${c.item.kind === 'quote' ? T('cart.quote') : won(priced(c))}`;
+    const label = `${c.item.name}${c.sum ? ` ${c.sum}` : ''} · ${quoted(c) ? T('cart.quote') : won(priced(c))}`;
     list.append(el('li', { 'data-key': c.key, style: `left:${p.x}px;bottom:${p.y}px;--r:${p.r}deg;z-index:${10 + i}` }, [
       el('button', { class: 'cart-open', title: label, 'aria-label': label, onclick: () => c.item.kind === 'dm' ? openOrder() : openDetail(c.item, c) }, icon(c.item.icon))])); });
   const total = state.cart.reduce((s, c) => s + priced(c), 0);
@@ -912,11 +927,11 @@ function orderBody(code) {
   const monthly = state.cart.reduce((s, c) => s + c.monthly, 0);
   const lines = [T('discord.head', { 번호: code }), ''];
   state.cart.forEach((c, i) => {
-    lines.push(T('discord.line', { 순번: i + 1, 이름: c.item.name, 요약: c.sum ? ` (${c.sum})` : '', 가격: c.item.kind === 'quote' ? T('discord.quote') : won(priced(c)) }));
+    lines.push(T('discord.line', { 순번: i + 1, 이름: c.item.name, 요약: c.sum ? ` (${c.sum})` : '', 가격: quoted(c) ? T('discord.quote') : won(priced(c)) }));
     if (c.note) lines.push('   └ ' + c.note.replace(/\n+/g, ' / '));
   });
   lines.push('', T('discord.total', { 합계: won(total) }) + (monthly ? T('discord.totalMonthly', { 월: won(monthly) }) : '') + T('discord.totalTail'));
-  if (state.cart.some(c => c.item.kind === 'quote')) lines.push(T('discord.quoteNote'));
+  if (state.cart.some(quoted)) lines.push(T('discord.quoteNote'));
   return lines.join('\n');
 }
 function orderReady() {
@@ -934,7 +949,7 @@ function renderOrder() {
     if (note) note.value = c.note;
     ul.append(el('li', {}, [
       el('div', { class: 'oi-head' }, [el('b', { text: c.item.name }), c.sum ? el('span', { text: c.sum }) : null,
-        el('span', { class: 'oi-price', text: c.item.kind === 'quote' ? T('cart.quote') : won(priced(c)) }),
+        el('span', { class: 'oi-price', text: quoted(c) ? T('cart.quote') : won(priced(c)) }),
         c.item.kind === 'dm' ? null : el('button', { type: 'button', class: 'oi-del', text: T('orderForm.edit'), onclick: () => { $('#checkout').close(); openDetail(c.item, c); state.backToOrder = true; } }),
         el('button', { type: 'button', class: 'oi-del', 'aria-label': T('cart.remove', { 이름: c.item.name }), text: T('orderForm.remove'), onclick: () => removeFromCart(c) })]),
       note]));

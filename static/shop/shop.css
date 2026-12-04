@@ -347,6 +347,7 @@ html.calm .loader{display:none}
 
 /* 팻말: 글자가 그림이다 */
 .sign-img{display:block;width:auto;height:56px;max-width:100%}
+.sign-txt{display:inline-block;font:clamp(28px,3.4vw,44px)/1 var(--label);color:var(--cream);-webkit-text-stroke:2px var(--ink);paint-order:stroke;text-shadow:0 4px 0 var(--ink);transform:rotate(-3deg)}
 .ring-cat .sign-img{height:clamp(52px,5.4vw,78px)}
 .ring-cat{text-shadow:none;filter:drop-shadow(0 4px 0 rgba(0,0,0,.4))}
 .shelf-head h2{filter:drop-shadow(0 4px 0 rgba(0,0,0,.4))}

@@ -17,6 +17,7 @@ window.DIALOGUE = {
     voice: '글카스 대신 읽어드립니다.',
     brain: '내가 하늘 위에 서겠다.',
     ss0: '잡다한 기능 많아지기',
+    me: '이놀아안 본체 대여.',
   },
 
   // 상품 창을 열었을 때
@@ -114,6 +115,7 @@ window.DIALOGUE = {
     voice: { name: '목소리', sub: '낭독·노래' },
     brain: { name: '머리 빌리기', sub: '신탁·조사·대행' },
     ss0: { name: 'ss0 봇', sub: '해금·기능 추가' },
+    me: { name: '이놀아안', sub: '남장·여장·감자' },
   },
 
   // 상품. 칸마다 이렇게 쓴다(없는 줄은 그 상품에 안 쓰이는 것)
@@ -160,6 +162,15 @@ window.DIALOGUE = {
     aiimg: { name: 'AI 이미지 생성', sub: '화풍을 골라 뽑아 드려요', price: '검토 후 가격', unit: '장', // 가격표는 stock.js 값으로 자동, 화풍은 배포 때 화풍스튜에서 자동
       desc: '',
       field: '어떤 이미지?', hint: '그릴 것, 쓸 곳(프사·이모티콘 등), 크기…' },
+    namjang: { name: '남장', sub: '이놀아안이 남장해요', price: '검토 후 가격', unit: '번', // 가격을 stock.js에 넣으면 그 값으로 자동
+      desc: '',
+      field: '어떤 남장?', hint: '콘셉트, 옷, 어디에 쓸 건지…' },
+    yeojang: { name: '여장', sub: '이놀아안이 여장해요. 남장이랑 달라요', price: '검토 후 가격', unit: '번',
+      desc: '',
+      field: '어떤 여장?', hint: '콘셉트, 옷, 어디에 쓸 건지…' },
+    potato: { name: '감자 사주기', sub: '그냥 후원', price: '원하는 만큼',
+      desc: '이놀아안에게 감자를 사 줘요. 받는 건 없어요.',
+      field: '한마디', hint: '안 적어도 돼요' },
     // 입고 예정(아직 못 사는 것)
     giftgame: { name: '선물 게임', sub: '생일·기념일용 이상한거' },
     aisetup: { name: 'AI 작업환경 세팅', sub: '내 컴퓨터에 딸깍뭉텡이 깔고 키우기' },
@@ -174,10 +185,9 @@ window.DIALOGUE = {
     gameHead: '{시간}시간 주문',
     gameExact: '「{게임}」',
     gameMore: '「{게임}」 · {걸린}시간짜리',
-    gameBreakdown: '시급 <b>{시급}</b> + Claude <b>{AI}</b><br>× <b>{시간}시간</b> = <b>{합계}</b>', // <b>굵게</b>, <br>줄바꿈
-    gameBreakdownSale: '시급 <b>{시급}</b> + Claude <b>{AI}</b> × <b>{시간}시간</b> = <s>{정가}</s><br>AI 제작 {할인}% 할인 → <b>{합계}</b>', // 할인 중일 때
-    perHour: '{가격}/시간~',                            // 게임 가격표(숫자는 stock.js에서 계산)
-    from: '{가격}~',                                   // 웹사이트·봇 가격표
+    gameBreakdown: '<b>{시간}시간</b> = <b>{합계}</b>', // <b>굵게</b>, <br>줄바꿈
+    gameBreakdownSale: '<b>{시간}시간</b> = <s>{정가}</s><br>AI 제작 {할인}% 할인 → <b>{합계}</b>', // 할인 중일 때
+    from: '{가격}~',                                   // 게임·그림·웹사이트·봇 가격표(가장 싼 값부터. 시간당 값은 안 보인다)
     soldOut: '일시품절',                                // 품절 상품의 담기 단추
     // 웹사이트: 시간 막대 일곱 칸(순서대로 30분, 1, 2, 3, 4, 5, 6시간)
     webSteps: [
