@@ -1,8 +1,0 @@
-{{- /* 봉봉봉 상점용 게임 목록 → /shopdata/index.json. 숨긴 게임은 넣지 않는다 */ -}}
-{{- $games := slice -}}
-{{- range hugo.Data.games -}}
-  {{- if not .hidden -}}
-    {{- $games = $games | append (dict "id" .slug "name" .title "desc" (.desc | default "") "play" (.url | default (printf "/games/%s/" .slug))) -}}
-  {{- end -}}
-{{- end -}}
-{{- dict "games" $games | jsonify -}}

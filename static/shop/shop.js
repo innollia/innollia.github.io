@@ -51,7 +51,7 @@ const el = (tag, attrs = {}, kids = []) => {
 
 /* ── TINProject 게임별 들인 시간. 사용자가 알려 주면 채운다: { game_id: 시간 } ── */
 // 실제로 들인 시간(사용자가 알려 줌). 여기 있는 게임만 시간 막대의 동그라미가 된다.
-const TIN_HOURS = { mage_arcana: 1, stone_story_rpg: 3, stacking_descent: 8, physics_puzzle_platformer: 14, little_courier: 13, guineastar: 20, platformer: 26, pixel_arena: 28, off_screen: 33, shrinestone: 40, speed_tofu: 45, fleshpit: 70 };
+const TIN_HOURS = { mage_arcana: 1, stone_story_rpg: 3, stacking_descent: 8, physics_puzzle_platformer: 14, little_courier: 13, guineastar: 20, platformer: 26, pixel_arena: 28, off_screen: 33, shrinestone: 40, fleshpit: 70 }; // SPEED 두부는 뺐다(사용자 12-09)
 
 /* ── 그림: art/의 원본을 투명 여백만 잘라 img/*.webp로 둔다 ── */
 // 그림 커미션 담당(덜 그려진 놈)은 머리가 넷(a~d)이라 상점을 열 때마다 하나를 고른다
@@ -659,11 +659,6 @@ function hitstop(knob) {
 }
 
 let tinGames = [];
-// 블로그 게임 목록·화풍 목록(Hugo가 배포 때 만든다: content/shopdata, layouts/shopdata/list.json). 로컬 미리보기에는 없다
-let shopData = { games: [] };
-// 블로그 게임 중 세로 화면인 것(나머지는 가로 16:9로 띄운다)
-const PLAY_ASPECT = { 'speed-tofu': '9/16', 'off-screen': '9/16', 'shrine-stone': '9/16', 'tiny-planet': '9/16', 'blade-path': '9/16' };
-const shopDataReady = fetch('/shopdata/index.json').then(r => r.ok ? r.json() : null).then(j => { if (j) shopData = j; }).catch(() => {});
 fetch('tin/manifest.json').then(r => r.ok ? r.json() : []).then(j => { tinGames = j; }).catch(() => {});
 // h시간 이하로 만든 게임 가운데 가장 오래 걸린 것
 function gameAt(h) {
@@ -678,8 +673,7 @@ const BUILD = {
     const steps = [...new Set(Object.values(TIN_HOURS))].sort((x, y) => x - y);
     if (steps[steps.length - 1] < 80) steps.push(80);
     timeBar(body, { steps, hero: true, min: 1, max: 80, scale: 'log', start: state.draft.prev?.hours || 1, fmt: h => h + 'h',
-      card: h => { const g = gameAt(h), n = g && TIN_HOURS[g.id];
-        return { head: T('detail.gameHead', { 시간: h }), title: !g ? '' : T(n === h ? 'detail.gameExact' : 'detail.gameMore', { 게임: g.name, 걸린: n }), shot: g?.shots?.[0] }; },
+      card: h => ({ head: T('detail.gameHead', { 시간: h }), shot: gameAt(h)?.shots?.[0] }), // 게임 제목은 카드에 쓰지 않는다(사용자 12-09)
       onChange: (h, crossed) => {
         const g = gameAt(h), n = g && TIN_HOURS[g.id];
         const line = T(!g ? 'hours' : n === h ? 'hoursExact' : 'hoursMore', { 시간: h, 게임: g?.name, 걸린: n });
@@ -689,17 +683,6 @@ const BUILD = {
         updatePrice();
       } });
     body.append(el('div', { class: 'box' }, brk));
-    // 웹에서 바로 되는 게임(manifest의 play 주소)
-    // 상점 manifest의 게임 + 블로그 게임 목록에서 아직 없는 게임(게임이 늘면 저절로 들어온다)
-    const bare = u => String(u || '').replace(/^https:\/\/innollia\.github\.io/, '').split('?')[0];
-    const known = new Set(tinGames.map(g => bare(g.play)).filter(Boolean));
-    const playable = [...tinGames.filter(g => g.play), ...(shopData.games || []).filter(g => !known.has(bare(g.play)))
-      .map(g => ({ id: g.id, name: g.name, genre: '', play: g.play, aspect: PLAY_ASPECT[g.id] || '16/9' }))];
-    if (playable.length) {
-      const player = el('div', { class: 'player' });
-      body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.webGamesTitle') }),
-        chips(playable.map(g => ({ id: g.id, name: g.name, sub: g.genre })), null, o => { const g = playable.find(x => x.id === o.id); playCart({ id: g.id, name: g.name, url: g.play, aspect: g.aspect }, player); }), player]));
-    }
     noteField(body, it.field, it.hint);
   },
   web(body, it) {

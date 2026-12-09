@@ -180,8 +180,6 @@ window.DIALOGUE = {
   detail: {
     // 게임 제작: 시간 막대 위 카드와 계산식
     gameHead: '{시간}시간 주문',
-    gameExact: '「{게임}」',
-    gameMore: '「{게임}」 · {걸린}시간짜리',
     gameBreakdown: '<b>{시간}시간</b> = <b>{합계}</b>', // <b>굵게</b>, <br>줄바꿈
     gameBreakdownSale: '<b>{시간}시간</b> = <s>{정가}</s><br>AI 제작 {할인}% 할인 → <b>{합계}</b>', // 할인 중일 때
     from: '{가격}~',                                   // 게임·그림·웹사이트·봇 가격표(가장 싼 값부터. 시간당 값은 안 보인다)
@@ -234,7 +232,6 @@ window.DIALOGUE = {
     cartTry: '눌러서 해 보기',
     cartBaking: '{이름}\n카트리지 굽는 중...\n곧 여기서 바로 할 수 있어요',
     cartBar: '화면을 한 번 누르면 시작 · 방향키 + Z/X',
-    webGamesTitle: '바로 해 보기',
     webGameBar: '처음 여는 데 몇 초 걸려요',
     partnerPrice: '도전장',
     partnerZero: '0원',
