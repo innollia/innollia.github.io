@@ -1,19 +1,8 @@
-{{- /* 봉봉봉 상점용 목록 → /shopdata/index.json. 숨긴 게임은 넣지 않는다. 화풍은 갤러리 그림 중 고르게 4장 */ -}}
+{{- /* 봉봉봉 상점용 게임 목록 → /shopdata/index.json. 숨긴 게임은 넣지 않는다 */ -}}
 {{- $games := slice -}}
 {{- range hugo.Data.games -}}
   {{- if not .hidden -}}
     {{- $games = $games | append (dict "id" .slug "name" .title "desc" (.desc | default "") "play" (.url | default (printf "/games/%s/" .slug))) -}}
   {{- end -}}
 {{- end -}}
-{{- $styles := slice -}}
-{{- range hugo.Data.gallery -}}
-  {{- if eq .root "화풍" -}}
-    {{- $items := .items -}}{{- $n := len $items -}}{{- $pick := slice -}}
-    {{- range $i := seq 0 3 -}}
-      {{- $k := div (mul $i $n) 4 -}}
-      {{- $pick = $pick | append (printf "/gallery-img/%s" (index $items $k).thumb) -}}
-    {{- end -}}
-    {{- $styles = $styles | append (dict "id" .name "desc" .desc "count" $n "thumbs" ($pick | uniq)) -}}
-  {{- end -}}
-{{- end -}}
-{{- dict "games" $games "styles" $styles | jsonify -}}
+{{- dict "games" $games | jsonify -}}

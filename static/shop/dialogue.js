@@ -153,15 +153,12 @@ window.DIALOGUE = {
     ss0feat: { name: 'ss0 기능 추가', sub: '이놀아안이 검토 후 가격 책정', price: '검토 후 가격',
       desc: '',
       field: '원하는 기능 설명', hint: '예) /별명 치면 서버 밈으로 랜덤 칭호 붙여 주기' },
-    draw: { name: '그림 그리기', sub: '원하는 그림을 그려 드려요', price: '', // 가격표는 stock.js 시급의 두 배로 자동
-      desc: '',
+    draw: { name: '그림 그리기', sub: '이놀아안이 직접 그려요', price: '', // 가격표는 stock.js 시급의 두 배로 자동
+      desc: 'AI 안 써요. 이놀아안이 손으로 직접 그려요.\n1분 크로키부터 100시간짜리 그림까지.',
       field: '어떤 그림?', hint: '그릴 것, 분위기, 참고 그림, 어디에 쓸 건지…' },
     partner: { name: '동업자 되기', sub: 'PICO-8로 뭐라도 만들어 와', price: '0원 · 도전', badge: '모집',
       desc: '내 사업시도의 동료가 되고 싶다면, PICO-8 독학해서 뭐라도 작동하는 거 하나 가져와요. 검토해 줄게요.\n아래는 제가 PICO-8로 만든 것들이에요.',
       field: '만든 게임 링크나 설명', hint: 'itch.io 링크, .p8 파일 위치, 무슨 게임인지' },
-    aiimg: { name: 'AI 이미지 생성', sub: '화풍을 골라 뽑아 드려요', price: '검토 후 가격', unit: '장', // 가격표는 stock.js 값으로 자동, 화풍은 배포 때 화풍스튜에서 자동
-      desc: '',
-      field: '어떤 이미지?', hint: '그릴 것, 쓸 곳(프사·이모티콘 등), 크기…' },
     namjang: { name: '남장', sub: '이놀아안이 남장해요', price: '검토 후 가격', unit: '번', // 가격을 stock.js에 넣으면 그 값으로 자동
       desc: '',
       field: '어떤 남장?', hint: '콘셉트, 옷, 어디에 쓸 건지…' },
@@ -201,10 +198,11 @@ window.DIALOGUE = {
     ],
     halfHour: '30분',
     hoursN: '{시간}시간',
+    minutesN: '{분}분',
     // 그림 그리기: 커미션 담당 캐릭터의 이름과 말풍선
     artistName: '그림 커미션 담당',
     artistHello: '뭘 그려 줄까. 시간을 정하고 아래에 적어 줘.',
-    artistHours: '{시간}시간이면 {가격}.',
+    artistHours: '{시간}이면 {가격}.',
     // 시간 막대 밑 도움말(손가락 화면 / 마우스 화면)
     barHintTouch: '끌어서 시간 정하기',
     barHintMouse: '끌어서 시간 정하기 · 손잡이를 누른 뒤 키보드 ←/→도 돼요',
@@ -271,8 +269,6 @@ window.DIALOGUE = {
     featNote: '담으면 0원(견적 대기)으로 들어가고, 이놀아안이 검토해서 가격을 정해 답장해요.',
     featPrice: '이놀아안 검토 후 가격 책정',
     featWait: '견적 대기',
-    styleTitle: '화풍 고르기 ({개수}가지)',          // AI 이미지 생성: 화풍은 화풍스튜에 새로 생기면 저절로 늘어난다
-    styleAny: '맡길게',
 
     // 새 디스코드 봇
     botTierTitle: '봇 크기',

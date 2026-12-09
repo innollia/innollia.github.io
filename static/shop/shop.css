@@ -511,9 +511,3 @@ html{scrollbar-gutter:stable} /* 창을 열어 스크롤을 잠가도 폭이 바
 
 
 /* AI 이미지 생성: 화풍 고르기(화풍스튜 화풍마다 그림 한 장) */
-.style-pick{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
-.style-pick button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:6px;border:3px solid var(--ink);background:var(--wall3);color:var(--cream);border-radius:var(--blob2);box-shadow:0 3px 0 var(--ink)}
-.style-pick button[aria-pressed=true]{background:var(--yellow);color:var(--ink)}
-.style-pick img,.style-pick .style-any{width:100%;aspect-ratio:1;object-fit:cover;border-radius:var(--blob);background:#0004}
-.style-pick .style-any{display:grid;place-items:center;font:40px var(--disp)}
-.style-pick b{font:400 14px/1.15 var(--label);text-align:center;word-break:break-word}

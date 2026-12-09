@@ -6,7 +6,11 @@
 const STOCK = window.STOCK || {};
 const RATE = STOCK.labor ?? 13000, AI_RATE = STOCK.aiHour ?? 5000, HOUR = RATE + AI_RATE;
 const DRAW_HOUR = RATE * 2; // 그림 그리기는 시급의 두 배(시간당). labor를 바꾸면 따라 바뀐다
-const DRAW_STEPS = [1, 2, 3, 5, 8, 12, 20, 30, 50, 75, 100];
+// 그림 시간은 1분(크로키)~100시간. 막대는 로그 눈금이라 짧은 시간 쪽이 넓다(사용자 12-09). 값은 시간 단위(1분 = 1/60)
+const DRAW_STEPS = [1, 5, 10, 30].map(m => m / 60).concat([1, 2, 3, 5, 8, 12, 20, 30, 50, 75, 100]);
+const DRAW_MIN = 1 / 60;
+const drawPrice = h => Math.max(100, Math.round(h * DRAW_HOUR / 100) * 100);
+const drawSnap = h => { const m = h * 60; return m < 10 ? Math.round(m) / 60 : m < 60 ? Math.round(m / 5) * 5 / 60 : m < 600 ? Math.round(m / 30) / 2 : Math.round(h); };
 const SALE = (STOCK.aiSale ?? 0) / 100, AI_ITEMS = new Set(STOCK.aiItems || []), SOLD = new Set(STOCK.soldOut || []);
 const TRIAL = new Set(STOCK.trial ?? ['read']); // 시범가 상품(올투모로우 콘솔 재고·가격에서 켜고 끈다): 딱지와 안내 줄이 붙는다
 const DM_PRICE = STOCK.price?.dm ?? 5000;
@@ -88,7 +92,6 @@ const ITEMS = [
   { id: 'ss0feat', cat: 'ss0', icon: 'gear', c: '#2fe0b0', kind: 'quote' },
   { id: 'draw', cat: 'make', icon: 'artist', c: '#ffc93c', kind: 'draw' }, // 그림 커미션 담당(덜 그려진 놈)이 곧 상품 그림
   { id: 'partner', cat: 'make', icon: 'partner', c: '#ff7ac0', kind: 'partner' },
-  { id: 'aiimg', cat: 'make', icon: 'face', c: '#ff7ac0', kind: 'aiimg', price: STOCK.price?.aiimg }, // 가격이 stock.js에 없으면 '검토 후 가격'. 화풍은 /shopdata/index.json(배포 때 화풍스튜에서)
   { id: 'namjang', cat: 'me', icon: 'namjang', c: '#4ab8ff', kind: 'ask', price: STOCK.price?.namjang }, // 가격이 stock.js에 없으면 '검토 후 가격'
   { id: 'yeojang', cat: 'me', icon: 'yeojang', c: '#ff7ac0', kind: 'ask', price: STOCK.price?.yeojang }, // 남장과 다른 상품(사용자 12-04)
   { id: 'potato', cat: 'me', icon: 'potato', c: '#ffc93c', kind: 'tip' }, // 그냥 후원. 값은 손님 마음
@@ -104,6 +107,7 @@ ITEMS.forEach(it => { const g = D.goods?.[it.id] || {};
 // 상품별 예시 칸("이걸로 뭐 할 건데?")
 const EX = window.EXAMPLES || {}; // examples.js(사용자가 고치는 파일)
 const USES = Object.fromEntries(ITEMS.filter(it => EX[it.id]?.ask).map(it => [it.id, { q: EX[it.id].ask, ex: EX[it.id].examples || [] }]));
+const dur = h => h < 1 ? T('detail.minutesN', { 분: Math.round(h * 60) }) : T('detail.hoursN', { 시간: h }); // 그림 시간: 1시간보다 짧으면 'N분'
 const named = (list, key) => list.map(o => ({ ...o, name: o.id, sub: '', ...pick(`detail.${key}.${o.id}`) }));
 const WEB_STEPS = [[.5, 10000], [1, 20000], [2, 35000], [3, 50000], [4, 65000], [5, 80000], [6, 100000]]
   .map(([h, p], i) => ({ h, p: scaled(p), title: '', desc: '', ...D.detail?.webSteps?.[i] }));
@@ -111,7 +115,7 @@ const READ_TIERS = named([{ id: 'plain', rate: 10 }, { id: 'base', rate: 20 }, {
 const BOT_TIERS = named([{ id: 'mini', build: 30000, month: 3000 }, { id: 'work', build: 80000, month: 7000 }, { id: 'soul', build: 150000, month: 15000 }], 'botTiers')
   .map(t => ({ ...t, build: scaled(t.build) })); // 월 유지비는 서버비라 시급을 따르지 않는다
 // 값이 숫자로 정해지는 상품은 가격표 글을 숫자에서 만든다(dialogue.js의 price는 나머지 상품에만 쓰인다)
-{ const first = { hours: HOUR, draw: DRAW_HOUR, web: WEB_STEPS[0].p, bot: BOT_TIERS[0].build };
+{ const first = { hours: HOUR, draw: drawPrice(DRAW_MIN), web: WEB_STEPS[0].p, bot: BOT_TIERS[0].build };
   ITEMS.forEach(it => { const g = D.goods?.[it.id] || {};
     if (first[it.kind] != null) { const v = first[it.kind]; it.listText = T('detail.from', { 가격: won(v) }); it.priceText = T('detail.from', { 가격: won(deal(it, v)) }); } // 시간당 값은 보이지 않는다(사용자 12-04)
     else if (it.price != null) it.priceText = won(it.price);
@@ -520,7 +524,7 @@ function updatePrice() { const it = state.item, d = state.draft; PRICE[it.kind]?
 // 장바구니에 넣을 한 줄. 빠진 게 있으면 그 이유(말풍선 키)를 돌려준다
 function entryOf(it, d) {
   if (it.kind === 'read' && !d.chars) return 'needText';
-  return { item: it, price: d.price, sum: summary(it, d), note: d.note.trim(), hours: d.hours, style: d.style, monthly: it.kind === 'bot' ? d.tier.month : 0 };
+  return { item: it, price: d.price, sum: summary(it, d), note: d.note.trim(), hours: d.hours, monthly: it.kind === 'bot' ? d.tier.month : 0 };
 }
 // 담아 둔 걸 고치는 중이면 바꾸는 대로 장바구니에 바로 반영한다(따로 누를 단추가 없다)
 function autoSave() {
@@ -559,7 +563,7 @@ function chips(options, current, onPick) {
 /* ── 시간 드래그: 끄는 중에는 올라가는 단계 경계마다 잠깐 걸렸다가 손 간 곳까지 이어 간다 ──
    누르기·키보드는 바로 간다. value는 지금 보이는 값, target은 손이 가 있는 값.
    담기 직전에는 flush()로 target을 바로 확정한다. */
-function timeBar(body, { steps, min, max, scale, fmt, onChange, start, card, hero }) {
+function timeBar(body, { steps, min, max, scale, fmt, onChange, start, card, hero, snapTo }) {
   const toPos = h => scale === 'log' ? Math.log(h / min) / Math.log(max / min) : (h - min) / (max - min);
   const fromPos = p => scale === 'log' ? min * Math.pow(max / min, p) : min + p * (max - min);
   const bar = el('div', { class: 'timebar' + (hero ? ' hero' : '') }); // hero: 카드 대신 게임 화면을 크게
@@ -580,7 +584,7 @@ function timeBar(body, { steps, min, max, scale, fmt, onChange, start, card, her
   body.append(bar, el('p', { class: 'tb-hint', text: T(matchMedia('(pointer: coarse)').matches ? 'detail.barHintTouch' : 'detail.barHintMouse') }));
 
   const draft = state.draft; // 패널을 닫고 다른 상품을 연 뒤에 늦게 온 호출은 버린다
-  const snap = scale === 'log' ? (h => Math.max(min, Math.round(h))) : (h => steps.reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a));
+  const snap = snapTo || (scale === 'log' ? (h => Math.max(min, Math.round(h))) : (h => steps.reduce((a, b) => Math.abs(b - h) < Math.abs(a - h) ? b : a)));
   const tierIdx = h => steps.reduce((acc, s, i) => h >= s ? i : acc, 0);
   let value = start, target = start, timer = null, dragging = false, moved = false;
 
@@ -636,8 +640,8 @@ function timeBar(body, { steps, min, max, scale, fmt, onChange, start, card, her
   knob.addEventListener('keydown', e => {
     const i = steps.indexOf(value);
     let next = null;
-    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = scale === 'log' ? value + 1 : steps[Math.min(steps.length - 1, i + 1)];
-    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = scale === 'log' ? value - 1 : steps[Math.max(0, i - 1)];
+    if (e.key === 'ArrowRight' || e.key === 'ArrowUp') next = scale === 'log' && !snapTo ? value + 1 : steps[Math.min(steps.length - 1, (i < 0 ? tierIdx(value) : i) + 1)];
+    if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') next = scale === 'log' && !snapTo ? value - 1 : steps[Math.max(0, (i < 0 ? tierIdx(value) + 1 : i) - 1)];
     if (e.key === 'PageUp') next = steps[Math.min(steps.length - 1, tierIdx(value) + 1)];
     if (e.key === 'PageDown') next = steps[Math.max(0, tierIdx(value) - (value === steps[tierIdx(value)] ? 1 : 0))];
     if (next != null) { e.preventDefault(); set(next, false, true); }
@@ -656,7 +660,7 @@ function hitstop(knob) {
 
 let tinGames = [];
 // 블로그 게임 목록·화풍 목록(Hugo가 배포 때 만든다: content/shopdata, layouts/shopdata/list.json). 로컬 미리보기에는 없다
-let shopData = { games: [], styles: [] };
+let shopData = { games: [] };
 // 블로그 게임 중 세로 화면인 것(나머지는 가로 16:9로 띄운다)
 const PLAY_ASPECT = { 'speed-tofu': '9/16', 'off-screen': '9/16', 'shrine-stone': '9/16', 'tiny-planet': '9/16', 'blade-path': '9/16' };
 const shopDataReady = fetch('/shopdata/index.json').then(r => r.ok ? r.json() : null).then(j => { if (j) shopData = j; }).catch(() => {});
@@ -753,24 +757,11 @@ const BUILD = {
     const line = el('p', { text: T('detail.artistHello') });
     body.append(el('div', { class: 'box artist' }, [icon('artist', 'artist-img'),
       el('div', { class: 'artist-bubble' }, [el('b', { text: T('detail.artistName') }), line])]));
-    timeBar(body, { steps: DRAW_STEPS, min: 1, max: 100, scale: 'log', start: state.draft.prev?.hours || 1, fmt: h => h + 'h',
-      card: h => ({ head: T('detail.hoursN', { 시간: h }), title: won(h * DRAW_HOUR) }),
-      onChange: (h, crossed) => { if (crossed) line.textContent = T('detail.artistHours', { 시간: h, 가격: won(h * DRAW_HOUR) });
+    timeBar(body, { steps: DRAW_STEPS, min: DRAW_MIN, max: 100, scale: 'log', snapTo: drawSnap, start: state.draft.prev?.hours || 1, fmt: h => h < 1 ? Math.round(h * 60) + 'm' : h + 'h',
+      card: h => ({ head: dur(h), title: won(drawPrice(h)) }),
+      onChange: (h, crossed) => { if (crossed) line.textContent = T('detail.artistHours', { 시간: dur(h), 가격: won(drawPrice(h)) });
         state.draft.hours = h; updatePrice(); } });
     noteField(body, it.field, it.hint);
-  },
-  aiimg(body, it) {
-    const styles = shopData.styles || [], pretty = id => id.replace(/_/g, ' ');
-    state.draft.style = state.draft.prev?.style ?? null;
-    if (styles.length) {
-      const grid = el('div', { class: 'style-pick' });
-      const pick = (id, b) => { state.draft.style = id; grid.querySelectorAll('button').forEach(x => x.setAttribute('aria-pressed', String(x === b))); autoSave(); };
-      const any = el('button', { type: 'button', 'aria-pressed': String(!state.draft.style), onclick: () => pick(null, any) }, [el('span', { class: 'style-any', text: '?' }), el('b', { text: T('detail.styleAny') })]);
-      grid.append(any, ...styles.map(st => { const b = el('button', { type: 'button', title: st.desc || '', 'aria-pressed': String(state.draft.style === st.id), onclick: () => pick(st.id, b) },
-        [el('img', { src: st.thumbs?.[0] || '', alt: '', loading: 'lazy' }), el('b', { text: pretty(st.id) })]); return b; }));
-      body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.styleTitle', { 개수: styles.length }) }), grid]));
-    }
-    if (it.price != null) BUILD.qty(body, it); else noteField(body, it.field, it.hint);
   },
   quote(body, it) {
     state.draft.kindSel = was(FEAT_KINDS) || FEAT_KINDS[0];
@@ -788,7 +779,7 @@ const BUILD = {
 };
 const otherInCart = () => state.cart.some(c => c.item.id !== 'dm');
 const PRICE = {
-  draw: (it, d) => setPrice((d.hours || 1) * DRAW_HOUR),
+  draw: (it, d) => setPrice(drawPrice(d.hours || 1)),
   hours: (it, d) => { const v = (d.hours || 1) * HOUR; setPrice(deal(it, v), undefined, undefined, v); },
   web: (it, d) => { const v = d.webPrice || WEB_STEPS[0].p; setPrice(deal(it, v), undefined, undefined, v); },
   read: (it, d) => setPrice(d.chars ? Math.max(1000, d.chars * d.tier.rate) : 0, T('detail.readPrice', { 등급: d.tier.name, 값: d.tier.rate })),
@@ -802,12 +793,12 @@ const PRICE = {
     if (p) p.textContent = T(free ? 'detail.dmFreeYes' : 'detail.dmFreeNo');
     setPrice(free ? 0 : DM_PRICE, T(free ? 'detail.dmFreePrice' : 'detail.price')); },
   quote: () => setPrice(0, T('detail.featPrice'), T('detail.featWait')),
-  aiimg: (it, d) => it.price != null ? setPrice(it.price * (d.qty || 1)) : setPrice(0, T('detail.featPrice'), T('detail.featWait')),
   bot: (it, d) => setPrice(deal(it, d.tier.build), T('detail.botPrice', { 월: won(d.tier.month) }), undefined, d.tier.build),
 };
 function summary(it, d) {
   switch (it.kind) {
-    case 'hours': case 'draw': return T('detail.hoursN', { 시간: d.hours });
+    case 'hours': return T('detail.hoursN', { 시간: d.hours });
+    case 'draw': return dur(d.hours);
     case 'web': return d.hours < 1 ? T('detail.halfHour') : T('detail.hoursN', { 시간: d.hours });
     case 'read': return T('detail.readSum', { 등급: d.tier.name, 글자: (d.chars || 0).toLocaleString() });
     case 'qty': return `${d.qty}${it.unit}`;
@@ -815,7 +806,6 @@ function summary(it, d) {
     case 'ask': return it.price != null ? `${d.qty}${it.unit}` : '';
     case 'partner': return T('detail.partnerPrice');
     case 'quote': return d.kindSel.name;
-    case 'aiimg': return [d.style ? d.style.replace(/_/g, ' ') : T('detail.styleAny'), it.price != null ? `${d.qty}${it.unit}` : ''].filter(Boolean).join(' · ');
     case 'bot': return T('detail.botSum', { 등급: d.tier.name, 월: won(d.tier.month) });
     default: return '';
   }
@@ -869,11 +859,11 @@ function pileSpot(i) {
 
 /* ── 장바구니 (새로고침해도 남게 localStorage에 둔다) ── */
 // 값이 아직 안 정해져 이놀아안이 견적을 내는 줄(장바구니·주문서에 0원 대신 '견적')
-const quoted = c => c.item.kind === 'quote' || (['aiimg', 'ask'].includes(c.item.kind) && c.item.price == null);
+const quoted = c => c.item.kind === 'quote' || (c.item.kind === 'ask' && c.item.price == null);
 function priced(c) { return c.item.id === 'dm' ? (state.cart.some(x => x.item.id !== 'dm') ? 0 : DM_PRICE) : c.price; }
 const CART_KEY = 'bongbongbong-cart';
 function saveCart() {
-  try { localStorage.setItem(CART_KEY, JSON.stringify(state.cart.map(c => ({ id: c.item.id, price: c.price, sum: c.sum, note: c.note, hours: c.hours, style: c.style, monthly: c.monthly })))); } catch {}
+  try { localStorage.setItem(CART_KEY, JSON.stringify(state.cart.map(c => ({ id: c.item.id, price: c.price, sum: c.sum, note: c.note, hours: c.hours, monthly: c.monthly })))); } catch {}
 }
 function loadCart() {
   let saved = [];
@@ -883,8 +873,8 @@ function loadCart() {
     // 시급·할인이 바뀌었을 수 있으니 시간으로 값이 정해지는 상품은 다시 계산한다
     if (item?.kind === 'hours' && s.hours) s.price = deal(item, s.hours * HOUR);
     if (item?.kind === 'web' && s.hours) s.price = deal(item, (WEB_STEPS.find(w => w.h === s.hours) || WEB_STEPS[0]).p);
-    if (item?.kind === 'draw' && s.hours) s.price = s.hours * DRAW_HOUR; // 시급이 바뀌었으면 담아 둔 그림 값도 따라간다
-    if (item) state.cart.push({ key: ++seq, item, price: s.price || 0, sum: s.sum || '', note: s.note || '', hours: s.hours, style: s.style, monthly: s.monthly || 0 });
+    if (item?.kind === 'draw' && s.hours) s.price = drawPrice(s.hours); // 시급이 바뀌었으면 담아 둔 그림 값도 따라간다
+    if (item) state.cart.push({ key: ++seq, item, price: s.price || 0, sum: s.sum || '', note: s.note || '', hours: s.hours, monthly: s.monthly || 0 });
   }
 }
 function removeFromCart(c) {
