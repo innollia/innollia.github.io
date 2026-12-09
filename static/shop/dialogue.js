@@ -165,7 +165,7 @@ window.DIALOGUE = {
     namjang: { name: '남장', sub: '이놀아안이 남장해요', price: '검토 후 가격', unit: '번', // 가격을 stock.js에 넣으면 그 값으로 자동
       desc: '',
       field: '어떤 남장?', hint: '콘셉트, 옷, 어디에 쓸 건지…' },
-    yeojang: { name: '여장', sub: '이놀아안이 여장해요. 남장이랑 달라요', price: '검토 후 가격', unit: '번',
+    yeojang: { name: '여장', sub: '이놀아안이 여장해요', price: '검토 후 가격', unit: '번',
       desc: '',
       field: '어떤 여장?', hint: '콘셉트, 옷, 어디에 쓸 건지…' },
     potato: { name: '감자 사주기', sub: '그냥 후원', price: '원하는 만큼',
