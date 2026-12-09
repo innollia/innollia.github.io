@@ -166,7 +166,7 @@ window.DIALOGUE = {
       desc: '',
       field: '어떤 여장?', hint: '콘셉트, 옷, 어디에 쓸 건지…' },
     potato: { name: '감자 사주기', sub: '그냥 후원', price: '원하는 만큼',
-      desc: '이놀아안에게 감자를 사 줘요. 받는 건 없어요.',
+      desc: '',
       field: '한마디', hint: '안 적어도 돼요' },
     // 입고 예정(아직 못 사는 것)
     giftgame: { name: '선물 게임', sub: '생일·기념일용 이상한거' },
