@@ -1074,6 +1074,15 @@ $('.doodles').replaceChildren(...DOODLES.map(([n, x, y, r]) => { const d = img(`
       gsap.to(m, { x: gsap.utils.random(-140, 140), y: gsap.utils.random(-120, 60), rotation: gsap.utils.random(-180, 180), opacity: 0, duration: gsap.utils.random(.6, 1.1), ease: 'power2.out', onComplete: () => m.remove() });
     }
   }); }
+// 가게 소개: 처음 한 번 저절로 뜨고, '이 가게는?'으로 다시 연다
+{ const INTRO_KEY = 'bongbongbong-intro', dlg = $('#intro');
+  const open = () => { if (!dlg.open) dlg.showModal(); };
+  $('#intro-go').onclick = () => dlg.close();
+  dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
+  dlg.addEventListener('close', () => { try { localStorage.setItem(INTRO_KEY, '1'); } catch {} });
+  $('#intro-open').onclick = open;
+  let seen = false; try { seen = localStorage.getItem(INTRO_KEY) === '1'; } catch {}
+  if (!seen) setTimeout(open, REDUCED ? 0 : 900); }
 { const b = $('#calm'); b.textContent = T(REDUCED ? 'page.calmOff' : 'page.calmOn');
   b.onclick = () => { try { localStorage.setItem(CALM_KEY, REDUCED ? '0' : '1'); } catch {} location.reload(); }; }
 // index.html에 적힌 글도 여기서 바꿔 끼운다(data-t: 글, data-t-alt: 그림 설명, data-t-label: 읽어 주는 이름, data-t-ph: 흐린 글)
