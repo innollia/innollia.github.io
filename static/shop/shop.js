@@ -94,6 +94,7 @@ const ITEMS = [
   { id: 'partner', cat: 'make', icon: 'partner', c: '#ff7ac0', kind: 'partner' },
   { id: 'namjang', cat: 'me', icon: 'namjang', c: '#4ab8ff', kind: 'ask', price: STOCK.price?.namjang }, // 가격이 stock.js에 없으면 '검토 후 가격'
   { id: 'yeojang', cat: 'me', icon: 'yeojang', c: '#ff7ac0', kind: 'ask', price: STOCK.price?.yeojang }, // 남장과 다른 상품(사용자 12-04)
+  { id: 'etc', cat: 'me', icon: 'etc', c: '#2fe0b0', kind: 'ask', price: STOCK.price?.etc }, // 기타 커미션: 무엇이든(사용자 12-10). 가격이 없으면 견적
   { id: 'potato', cat: 'me', icon: 'potato', c: '#ffc93c', kind: 'tip' }, // 그냥 후원. 값은 손님 마음
   { id: 'giftgame', cat: 'soon', icon: 'gift', c: '#ff2e4d', soon: true, hidden: true }, // hidden: 입고 예정 칸에도 안 보임
   { id: 'aisetup', cat: 'soon', icon: 'setup', c: '#4ab8ff', soon: true, hidden: true },
