@@ -431,10 +431,20 @@ async function playCart(c, player) {
 }
 
 /* ── 명예의 전당 (supporters.json: [{ name, amount, note }]. All Tomorrow 콘솔의 입금 확인이 갱신) ── */
+// 명예의 전당 후원 목록(모금 게이지도 같은 걸 쓴다)
+const SUPPORTERS = fetch('supporters.json', { cache: 'no-store' }).then(r => r.ok ? r.json() : []).catch(() => []);
+// 간판 밑 모금 게이지: 원화 후원 합계 / stock.js goal
+{ const goal = STOCK.goal ?? 600000;
+  if (goal > 0) SUPPORTERS.then(rows => {
+    const sum = rows.filter(r => !r.currency || r.currency === 'KRW').reduce((s, r) => s + (Number(r.amount) || 0), 0);
+    const pct = Math.round(sum / goal * 100);
+    $('#goal-text').textContent = T('page.goalText', { 목표: won(goal), 모금: won(sum), 퍼센트: pct });
+    $('#goal').hidden = false;
+    requestAnimationFrame(() => requestAnimationFrame(() => { $('#goal-fill').style.width = Math.min(100, sum / goal * 100) + '%'; }));
+  }); }
 async function renderHall(shelf) {
   const hall = el('div', { class: 'hall' }); shelf.append(hall);
-  let rows = [];
-  try { rows = await (await fetch('supporters.json', { cache: 'no-store' })).json(); } catch {}
+  const rows = [...await SUPPORTERS];
   if (!rows.length) { hall.append(el('p', { class: 'hall-empty', text: T('extras.hallEmpty') })); return; }
   rows.sort((a, b) => (b.amount || 0) - (a.amount || 0)).forEach((r, i) => hall.append(el('div', { class: 'hall-row' }, [
     el('span', { class: 'rank', text: String(i + 1).padStart(2, '0') }), el('b', { text: r.name }),

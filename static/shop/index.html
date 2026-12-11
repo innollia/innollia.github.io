@@ -10,7 +10,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dokdo&family=Poor+Story&family=Jua&display=swap" rel="stylesheet">
 <link rel="preload" as="image" href="img/bg3_lower.webp">
-<link rel="stylesheet" href="shop.css?v=58">
+<link rel="stylesheet" href="shop.css?v=59">
 </head>
 <body>
 <!-- 생물이 벌린 입 속이 가게다. 배경 그림의 어두운 입 안에 진열대가 들어간다. -->
@@ -25,6 +25,7 @@
     <button type="button" class="calm-toggle" id="calm"></button><button type="button" class="calm-toggle" id="intro-open" data-t="page.introOpen">이 가게는?</button>
     <h1 class="sign"><img src="img/ui_sign.webp" alt="봉봉봉" data-t-alt="page.title" width="466" height="186"></h1>
     <p class="sign-small" data-t="page.signSmall">어서오십쇼! 이길드에!</p>
+    <div class="goal" id="goal" hidden><div class="goal-bar"><i class="goal-fill" id="goal-fill"></i></div><p class="goal-text" id="goal-text"></p></div>
   </header>
   <section class="counter" aria-label="상점 주인" data-t-label="page.keeperLabel">
     <div class="bubble" role="status" aria-live="polite"><p id="keeper-line"></p></div>
@@ -90,11 +91,11 @@
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js"></script>
-<script src="stock.js?v=9"></script>
-<script src="dialogue.js?v=25"></script>
+<script src="stock.js?v=10"></script>
+<script src="dialogue.js?v=26"></script>
 <script src="examples.js?v=4"></script>
 <script src="oracle.js?v=1"></script>
 <script src="ordername.js?v=2"></script>
-<script src="shop.js?v=81"></script>
+<script src="shop.js?v=82"></script>
 </body>
 </html>

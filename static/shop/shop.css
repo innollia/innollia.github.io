@@ -450,6 +450,10 @@ html{scrollbar-gutter:stable} /* 창을 열어 스크롤을 잠가도 폭이 바
 /* 움직임 줄이기 단추: 왼쪽 위 홈 글 옆에 작게 */
 .calm-toggle{background:none;border:0;color:var(--muted);font:15px var(--body);text-decoration:underline dotted;cursor:pointer;padding:2px 6px;margin-left:8px}
 .calm-toggle:hover{color:var(--cream)}
+.goal{pointer-events:auto;margin:6px 0 0 8px;width:min(300px,100%)}
+.goal-bar{height:20px;border:3px solid var(--ink);border-radius:999px;background:var(--wall3);overflow:hidden;box-shadow:0 3px 0 var(--ink)}
+.goal-fill{display:block;height:100%;width:0;background:var(--pink);border-right:3px solid var(--ink);transition:width 1.2s cubic-bezier(.2,.9,.3,1.2)}
+.goal-text{margin:6px 0 0 4px;font:15px var(--body);color:var(--cream);text-shadow:0 2px 0 var(--ink)}
 .intro-text{white-space:pre-line;word-break:keep-all;font:18px/1.6 var(--body);margin:0 0 20px}
 .intro-go{display:block;margin:0 auto}
 
