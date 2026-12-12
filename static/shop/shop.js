@@ -52,7 +52,7 @@ const el = (tag, attrs = {}, kids = []) => {
 
 /* ── TINProject 게임별 들인 시간. 사용자가 알려 주면 채운다: { game_id: 시간 } ── */
 // 실제로 들인 시간(사용자가 알려 줌). 여기 있는 게임만 시간 막대의 동그라미가 된다.
-const TIN_HOURS = { platformer: 1, mage_arcana: 3, blade_path: 6, physics_puzzle_platformer: 8, little_courier: 11, off_screen: 14, shrinestone: 18, stacking_descent: 22, one_more_meal: 26, fleshpit: 32, pixel_arena: 40, stone_story_rpg: 55, guineastar: 70 }; // 실제 걸린 시간이 아니라 스크린샷으로 보이는 완성도 순(사용자 12-12). SPEED 두부는 뺐다(12-09)
+const TIN_HOURS = { platformer: 1, mage_arcana: 3, physics_puzzle_platformer: 8, little_courier: 11, off_screen: 14, shrinestone: 18, stacking_descent: 22, fleshpit: 32, pixel_arena: 40, stone_story_rpg: 55, guineastar: 70 }; // 실제 걸린 시간이 아니라 스크린샷으로 보이는 완성도 순(사용자 12-12). SPEED 두부·한 끼의 무게·일격의 길은 사용자 게임이 아니라 뺐다
 
 /* ── 그림: art/의 원본을 투명 여백만 잘라 img/*.webp로 둔다 ── */
 // 그림 커미션 담당(덜 그려진 놈)은 머리가 넷(a~d)이라 상점을 열 때마다 하나를 고른다
