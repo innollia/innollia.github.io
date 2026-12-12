@@ -36,7 +36,8 @@ const F = (key, vars = {}) => String(pick(key) ?? '').split(/(\{[^}]+\})/).map(x
 const CALM_KEY = 'bongbongbong-calm';
 const REDUCED = (() => { try { return localStorage.getItem(CALM_KEY) === '1'; } catch { return false; } })();
 document.documentElement.classList.toggle('calm', REDUCED);
-const won = n => n.toLocaleString('ko-KR') + '원';
+const man = n => { const t = String(Math.round(Math.abs(n))).replace(/\B(?=(\d{4})+(?!\d))/g, ','); return (n < 0 ? '-' : '') + t; }; // 네 자리마다 쉼표(60,0000)
+const won = n => man(n) + '원';
 const $ = (s, r = document) => r.querySelector(s);
 const el = (tag, attrs = {}, kids = []) => {
   const n = document.createElement(tag);
@@ -51,7 +52,7 @@ const el = (tag, attrs = {}, kids = []) => {
 
 /* ── TINProject 게임별 들인 시간. 사용자가 알려 주면 채운다: { game_id: 시간 } ── */
 // 실제로 들인 시간(사용자가 알려 줌). 여기 있는 게임만 시간 막대의 동그라미가 된다.
-const TIN_HOURS = { mage_arcana: 1, stone_story_rpg: 3, stacking_descent: 8, physics_puzzle_platformer: 14, little_courier: 13, guineastar: 20, platformer: 26, pixel_arena: 28, off_screen: 33, shrinestone: 40, fleshpit: 70 }; // SPEED 두부는 뺐다(사용자 12-09)
+const TIN_HOURS = { platformer: 1, mage_arcana: 3, blade_path: 6, physics_puzzle_platformer: 8, little_courier: 11, off_screen: 14, shrinestone: 18, stacking_descent: 22, one_more_meal: 26, fleshpit: 32, pixel_arena: 40, stone_story_rpg: 55, guineastar: 70 }; // 실제 걸린 시간이 아니라 스크린샷으로 보이는 완성도 순(사용자 12-12). SPEED 두부는 뺐다(12-09)
 
 /* ── 그림: art/의 원본을 투명 여백만 잘라 img/*.webp로 둔다 ── */
 // 그림 커미션 담당(덜 그려진 놈)은 머리가 넷(a~d)이라 상점을 열 때마다 하나를 고른다
@@ -94,7 +95,6 @@ const ITEMS = [
   { id: 'partner', cat: 'make', icon: 'partner', c: '#ff7ac0', kind: 'partner' },
   { id: 'namjang', cat: 'me', icon: 'namjang', c: '#4ab8ff', kind: 'ask', price: STOCK.price?.namjang }, // 가격이 stock.js에 없으면 '검토 후 가격'
   { id: 'yeojang', cat: 'me', icon: 'yeojang', c: '#ff7ac0', kind: 'ask', price: STOCK.price?.yeojang }, // 남장과 다른 상품(사용자 12-04)
-  { id: 'etc', cat: 'me', icon: 'etc', c: '#2fe0b0', kind: 'ask', price: STOCK.price?.etc }, // 기타 커미션: 무엇이든(사용자 12-10). 가격이 없으면 견적
   { id: 'potato', cat: 'me', icon: 'potato', c: '#ffc93c', kind: 'tip' }, // 그냥 후원. 값은 손님 마음
   { id: 'giftgame', cat: 'soon', icon: 'gift', c: '#ff2e4d', soon: true, hidden: true }, // hidden: 입고 예정 칸에도 안 보임
   { id: 'aisetup', cat: 'soon', icon: 'setup', c: '#4ab8ff', soon: true, hidden: true },
@@ -232,9 +232,21 @@ function renderRing() {
     setTimeout(() => { ring.moved = false; }, 0); // 놓을 때 생기는 click이 칸을 열지 않게
   };
   wrap.addEventListener('dragstart', e => e.preventDefault()); // 그림을 끌어 가 버리면 놓은 걸 못 듣는다
-  wrap.addEventListener('pointerdown', e => { if (e.button !== 0 || ring.mix > .2) return; down = true; ring.moved = false; sx = e.clientX; t0 = ring.target; });
+  wrap.addEventListener('pointerdown', e => { if (e.pointerType === 'touch' || e.button !== 0 || ring.mix > .2) return; down = true; ring.moved = false; sx = e.clientX; t0 = ring.target; });
+  // 손가락은 터치 이벤트로 따로 받는다. 태블릿 Safari는 3D로 돌린 칸 위에서 touch-action을 무시하고 가로로 미는 손을 pointercancel로 끊어 버려서,
+  // 옆으로 미는 게 확실해지면 touchmove를 직접 막고 원통을 돌린다(세로로 미는 손은 그대로 페이지를 내린다)
+  let tx = 0, ty = 0, tdir = '';
+  wrap.addEventListener('touchstart', e => { if (e.touches.length !== 1 || ring.mix > .2) return; down = true; ring.moved = false; tdir = ''; tx = e.touches[0].clientX; ty = e.touches[0].clientY; t0 = ring.target; }, { passive: true });
+  wrap.addEventListener('touchmove', e => {
+    if (!down || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - tx, dy = e.touches[0].clientY - ty;
+    if (!tdir && Math.hypot(dx, dy) > 8) tdir = Math.abs(dx) > Math.abs(dy) ? 'x' : 'y';
+    if (tdir === 'y') { down = false; return; }
+    if (tdir === 'x') { e.preventDefault(); ring.moved = true; ring.target = t0 - dx / 180; }
+  }, { passive: false });
+  ['touchend', 'touchcancel'].forEach(t => wrap.addEventListener(t, end));
   wrap.addEventListener('pointermove', e => {
-    if (!down) return;
+    if (!down || e.pointerType === 'touch') return;
     if (e.pointerType === 'mouse' && !(e.buttons & 1)) return end(); // 창 밖에서 놓고 들어온 경우
     const dx = e.clientX - sx;
     if (!ring.moved && Math.abs(dx) > 6) { ring.moved = true; wrap.setPointerCapture(e.pointerId); }
@@ -712,7 +724,7 @@ const BUILD = {
     body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.readTierTitle') }), chips(READ_TIERS.map(t => ({ ...t, sub: T('detail.readTierSub', { 값: t.rate, 설명: t.sub }) })), state.draft.tier.id, t => { state.draft.tier = t; updatePrice(); })]));
     const count = el('b', { text: '0' });
     const t = noteField(body, it.field, it.hint);
-    const recount = () => { state.draft.chars = [...t.value].filter(c => c !== '\n' && c !== '\r').length; count.textContent = state.draft.chars.toLocaleString(); updatePrice(); };
+    const recount = () => { state.draft.chars = [...t.value].filter(c => c !== '\n' && c !== '\r').length; count.textContent = man(state.draft.chars); updatePrice(); };
     t.addEventListener('input', recount);
     body.append(el('p', { class: 'note' }, [...F('detail.readCount', { 글자: count }), TRIAL.has('read') ? T('detail.readTrial') : '']));
     state.draft.chars = 0; if (t.value) recount();
@@ -794,7 +806,7 @@ function summary(it, d) {
     case 'hours': return T('detail.hoursN', { 시간: d.hours });
     case 'draw': return dur(d.hours);
     case 'web': return d.hours < 1 ? T('detail.halfHour') : T('detail.hoursN', { 시간: d.hours });
-    case 'read': return T('detail.readSum', { 등급: d.tier.name, 글자: (d.chars || 0).toLocaleString() });
+    case 'read': return T('detail.readSum', { 등급: d.tier.name, 글자: man(d.chars || 0) });
     case 'qty': return `${d.qty}${it.unit}`;
     case 'pwyw': case 'tip': return T('detail.paySum');
     case 'ask': return it.price != null ? `${d.qty}${it.unit}` : '';
