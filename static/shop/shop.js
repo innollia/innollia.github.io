@@ -140,6 +140,7 @@ function sayNow(text) {
   if (detail.getAttribute('aria-hidden') === 'false') $('#detail-say').textContent = text;
 }
 function say(text) {
+  if (!text) return; // dialogue.js에서 비운 대사는 말하지 않고 하던 말을 둔다
   if (detail.getAttribute('aria-hidden') === 'false') $('#detail-say').textContent = text;
   const p = $('#keeper-line');
   clearInterval(typeTimer);
@@ -504,8 +505,7 @@ function openDetail(it, prev) {
   detail.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('locked');
   BACKDROP.forEach(q => { $(q).inert = true; });
   $('.detail-panel').scrollTop = 0;
-  const opening = prev ? (prev.sum ? T('editingNow', { 지금: prev.sum }) : T('editing')) : it.id === 'oracle' ? T('oracle') : T(`item.${it.id}`); // 신탁은 열 때마다 점술 답 하나
-  if (opening) say(opening); // dialogue.js에 그 상품 대사가 없으면 말풍선을 비우지 않고 하던 말을 둔다
+  say(prev ? (prev.sum ? T('editingNow', { 지금: prev.sum }) : T('editing')) : it.id === 'oracle' ? T('oracle') : T(`item.${it.id}`)); // 신탁은 열 때마다 점술 답 하나
   if (window.gsap && !REDUCED) {
     gsap.fromTo('.detail-slash', { opacity: 0 }, { opacity: 1, duration: .25 });
     gsap.fromTo('.detail-panel', { xPercent: 100, skewX: -8 }, { xPercent: 0, skewX: 0, duration: .5, ease: 'expo.out' });
@@ -761,10 +761,11 @@ const BUILD = {
   },
   draw(body, it) {
     // 그림 커미션 담당 캐릭터가 따로 맞는다(상점 주인 말풍선처럼)
-    const line = el('p', { text: T('detail.artistHello') });
+    const start = state.draft.prev?.hours || 1, name = T('detail.artistName');
+    const line = el('p', { text: T('detail.artistHours', { 시간: dur(start), 가격: won(drawPrice(start)) }) });
     body.append(el('div', { class: 'box artist' }, [icon('artist', 'artist-img'),
-      el('div', { class: 'artist-bubble' }, [el('b', { text: T('detail.artistName') }), line])]));
-    timeBar(body, { steps: DRAW_STEPS, min: DRAW_MIN, max: 100, scale: 'log', snapTo: drawSnap, start: state.draft.prev?.hours || 1, fmt: h => h < 1 ? Math.round(h * 60) + 'm' : h + 'h',
+      el('div', { class: 'artist-bubble' }, name ? [el('b', { text: name }), line] : [line])]));
+    timeBar(body, { steps: DRAW_STEPS, min: DRAW_MIN, max: 100, scale: 'log', snapTo: drawSnap, start, fmt: h => h < 1 ? Math.round(h * 60) + 'm' : h + 'h',
       card: h => ({ head: dur(h), title: won(drawPrice(h)) }),
       onChange: (h, crossed) => { if (crossed) line.textContent = T('detail.artistHours', { 시간: dur(h), 가격: won(drawPrice(h)) });
         state.draft.hours = h; updatePrice(); } });
@@ -774,7 +775,7 @@ const BUILD = {
     state.draft.kindSel = was(FEAT_KINDS) || FEAT_KINDS[0];
     body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.featTitle') }), chips(FEAT_KINDS, state.draft.kindSel.id, k => { state.draft.kindSel = k; })]));
     noteField(body, it.field, it.hint);
-    body.append(el('p', { class: 'note', text: T('detail.featNote') }));
+    if (T('detail.featNote')) body.append(el('p', { class: 'note', text: T('detail.featNote') }));
   },
   bot(body, it) {
     state.draft.tier = was(BOT_TIERS) || BOT_TIERS[0];
