@@ -504,7 +504,8 @@ function openDetail(it, prev) {
   detail.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('locked');
   BACKDROP.forEach(q => { $(q).inert = true; });
   $('.detail-panel').scrollTop = 0;
-  say(prev ? (prev.sum ? T('editingNow', { 지금: prev.sum }) : T('editing')) : it.id === 'oracle' ? T('oracle') : T(`item.${it.id}`)); // 신탁은 열 때마다 점술 답 하나
+  const opening = prev ? (prev.sum ? T('editingNow', { 지금: prev.sum }) : T('editing')) : it.id === 'oracle' ? T('oracle') : T(`item.${it.id}`); // 신탁은 열 때마다 점술 답 하나
+  if (opening) say(opening); // dialogue.js에 그 상품 대사가 없으면 말풍선을 비우지 않고 하던 말을 둔다
   if (window.gsap && !REDUCED) {
     gsap.fromTo('.detail-slash', { opacity: 0 }, { opacity: 1, duration: .25 });
     gsap.fromTo('.detail-panel', { xPercent: 100, skewX: -8 }, { xPercent: 0, skewX: 0, duration: .5, ease: 'expo.out' });
