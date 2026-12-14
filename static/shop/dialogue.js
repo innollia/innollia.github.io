@@ -59,14 +59,10 @@ window.DIALOGUE = {
   // 담기
   added: '',
   edited: '',
-  dmAlready: 'DM 해금은 이미 담겨 있어!',
-  needText: '읽을 글을 먼저 붙여 넣어 줘!',
-  needNote: '뭘 원하는지 한 줄이라도 적어 줘!',
 
   // 장바구니·주문서
   cartEmptied: '',
   undone: '되돌렸어.',
-  cartEmpty: '장바구니가 비어 있어.',
   order: '',
   more: '',
   sent: '',
@@ -288,7 +284,6 @@ window.DIALOGUE = {
     price: '가격 (후불)',
     buy: '담기',
     editDone: '수정 완료',                              // (안 씀) 고친 건 바로 반영돼서 단추가 '닫기'가 된다
-    already: '이미 담겨 있어요',
     close: '닫기',
   },
 

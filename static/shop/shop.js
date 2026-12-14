@@ -474,11 +474,11 @@ function openDetail(it, prev) {
   unpeek();
   if (state.closing) { if (window.gsap) gsap.killTweensOf('.detail-panel'); state.closing = false; detail.style.pointerEvents = ''; }
   lastFocus = document.activeElement;
+  if (it.id === 'dm' && !prev) prev = state.cart.find(c => c.item.id === 'dm'); // DM 해금은 하나만 담긴다: 이미 담겼으면 담긴 걸 연다
   state.item = it; state.draft = { note: prev?.note || '', prev }; state.editing = prev || null;
-  const already = it.id === 'dm' && !prev && state.cart.some(c => c.item.id === 'dm');
-  $('#detail-buy').textContent = prev ? T('detail.close') : already ? T('detail.already') : T('detail.buy');
-  $('#detail-buy').classList.toggle('pic', !prev && !already); // 그림 버튼에 "사기"가 그려져 있다
-  $('#detail-buy').disabled = already || it.sold;
+  $('#detail-buy').textContent = prev ? T('detail.close') : T('detail.buy');
+  $('#detail-buy').classList.toggle('pic', !prev); // 그림 버튼에 "사기"가 그려져 있다
+  $('#detail-buy').disabled = !!it.sold;
   if (it.sold && !prev) { $('#detail-buy').textContent = T('detail.soldOut'); $('#detail-buy').classList.remove('pic'); }
   $('#detail-say').textContent = '';
   $('#detail-cat').textContent = CATS.find(c => c.id === it.cat).name;
@@ -545,17 +545,15 @@ function setPrice(value, label = T('detail.price'), text, list) {
   b.dataset.v = value;
 }
 function updatePrice() { const it = state.item, d = state.draft; PRICE[it.kind]?.(it, d); autoSave(); }
-// 장바구니에 넣을 한 줄. 빠진 게 있으면 그 이유(말풍선 키)를 돌려준다
+// 장바구니에 넣을 한 줄
 function entryOf(it, d) {
-  if (it.kind === 'read' && !d.chars) return 'needText';
   return { item: it, price: d.price, sum: summary(it, d), note: d.note.trim(), hours: d.hours, monthly: it.kind === 'bot' ? d.tier.month : 0 };
 }
 // 담아 둔 걸 고치는 중이면 바꾸는 대로 장바구니에 바로 반영한다(따로 누를 단추가 없다)
 function autoSave() {
   const c = state.editing, d = state.draft;
   if (!c || !state.cart.includes(c) || !d || state.closing) return;
-  const e = entryOf(state.item, d); if (typeof e === 'string') return; // 비운 채로는 옛 내용을 지키고 있는다
-  Object.assign(c, e); renderCart();
+  Object.assign(c, entryOf(state.item, d)); renderCart();
 }
 // 값을 손님이 정하는 상품(신탁, 감자 사주기)의 금액 칸
 function payBox(body, vals) {
@@ -790,7 +788,7 @@ const PRICE = {
   draw: (it, d) => setPrice(drawPrice(d.hours || 1)),
   hours: (it, d) => { const v = (d.hours || 1) * HOUR; setPrice(deal(it, v), undefined, undefined, v); },
   web: (it, d) => { const v = d.webPrice || WEB_STEPS[0].p; setPrice(deal(it, v), undefined, undefined, v); },
-  read: (it, d) => setPrice(d.chars ? Math.max(1000, d.chars * d.tier.rate) : 0, T('detail.readPrice', { 등급: d.tier.name, 값: d.tier.rate })),
+  read: (it, d) => d.chars ? setPrice(Math.max(1000, d.chars * d.tier.rate), T('detail.readPrice', { 등급: d.tier.name, 값: d.tier.rate })) : setPrice(0, T('detail.readPrice', { 등급: d.tier.name, 값: d.tier.rate }), T('cart.quote')), // 글 없이 담으면 견적(글은 DM으로)
   qty: (it, d) => setPrice(it.price * d.qty),
   text: (it, d) => setPrice(it.price),
   partner: () => setPrice(0, T('detail.partnerPrice'), T('detail.partnerZero')),
@@ -808,7 +806,7 @@ function summary(it, d) {
     case 'hours': return T('detail.hoursN', { 시간: d.hours });
     case 'draw': return dur(d.hours);
     case 'web': return d.hours < 1 ? T('detail.halfHour') : T('detail.hoursN', { 시간: d.hours });
-    case 'read': return T('detail.readSum', { 등급: d.tier.name, 글자: man(d.chars || 0) });
+    case 'read': return d.chars ? T('detail.readSum', { 등급: d.tier.name, 글자: man(d.chars) }) : d.tier.name;
     case 'qty': return `${d.qty}${it.unit}`;
     case 'pwyw': case 'tip': return T('detail.paySum');
     case 'ask': return it.price != null ? `${d.qty}${it.unit}` : '';
@@ -823,10 +821,8 @@ $('#detail-buy').onclick = e => {
   if (!state.item || state.closing) return;
   state.draft.flush?.();
   const it = state.item, d = state.draft;
-  if (it.id === 'dm' && !state.editing && state.cart.some(c => c.item.id === 'dm')) { say(T('dmAlready')); closeDetail(); return; }
   if (state.editing && state.cart.includes(state.editing)) { autoSave(); say(T('edited')); closeDetail(); return; } // 고친 건 이미 들어가 있다
   const entry = entryOf(it, d);
-  if (typeof entry === 'string') { say(T(entry)); wiggle($('#detail-body textarea')); return; }
   state.cart.push({ key: ++seq, ...entry }); say(T('added'));
   const fresh = !state.editing && state.cart[state.cart.length - 1];
   renderCart();
@@ -867,7 +863,7 @@ function pileSpot(i) {
 
 /* ── 장바구니 (새로고침해도 남게 localStorage에 둔다) ── */
 // 값이 아직 안 정해져 이놀아안이 견적을 내는 줄(장바구니·주문서에 0원 대신 '견적')
-const quoted = c => c.item.kind === 'quote' || (c.item.kind === 'ask' && c.item.price == null);
+const quoted = c => c.item.kind === 'quote' || (c.item.kind === 'ask' && c.item.price == null) || (c.item.kind === 'read' && !c.price); // 글 없이 담은 낭독은 값이 0이다
 function priced(c) { return c.item.id === 'dm' ? (state.cart.some(x => x.item.id !== 'dm') ? 0 : DM_PRICE) : c.price; }
 const CART_KEY = 'bongbongbong-cart';
 function saveCart() {
@@ -957,7 +953,7 @@ function renderOrder() {
   refreshOrder();
 }
 function openOrder() {
-  if (!state.cart.length) { say(T('cartEmpty')); wiggle($('#btn-order')); return; }
+  if (!state.cart.length) return; // 빈 장바구니면 주문 단추가 꺼져 있다
   const dlg = $('#checkout');
   if (!dlg.open) {
     $('#order-code').textContent = orderCode();
