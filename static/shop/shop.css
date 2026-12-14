@@ -149,6 +149,8 @@ textarea{min-height:120px;resize:vertical}
 .tc-title{font-size:14px}
 .tc-desc{margin:2px 0 0;font-size:14px;color:#5b5446}
 .tb-hint{text-align:center;margin:0;font-size:14px;color:var(--muted)}
+/* dialogue.js에서 비운 글('')은 자리도 차지하지 않는다 */
+.box h3:empty,.chip small:empty,.sign-small:empty,.tb-hint:empty,.note:empty,.card-sub:empty,.peek-sub:empty,.cart-empty:empty,.box label h3:empty{display:none}
 
 /* ── 동업자: PICO-8 게임 ── */
 .player{display:none;margin-top:14px}

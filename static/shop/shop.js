@@ -107,7 +107,7 @@ ITEMS.forEach(it => { const g = D.goods?.[it.id] || {};
     badge: TRIAL.has(it.id) ? [D.trialBadge || '시범가', 'trial'] : g.badge ? [g.badge, it.badgeStyle || ''] : null, sold: SOLD.has(it.id), sale: AI_ITEMS.has(it.id) && SALE > 0 }); });
 // 상품별 예시 칸("이걸로 뭐 할 건데?")
 const EX = window.EXAMPLES || {}; // examples.js(사용자가 고치는 파일)
-const USES = Object.fromEntries(ITEMS.filter(it => EX[it.id]?.ask).map(it => [it.id, { q: EX[it.id].ask, ex: EX[it.id].examples || [] }]));
+const USES = Object.fromEntries(ITEMS.filter(it => EX[it.id]?.ask || EX[it.id]?.examples?.length).map(it => [it.id, { q: EX[it.id].ask, ex: EX[it.id].examples || [] }]));
 const dur = h => h < 1 ? T('detail.minutesN', { 분: Math.round(h * 60) }) : T('detail.hoursN', { 시간: h }); // 그림 시간: 1시간보다 짧으면 'N분'
 const named = (list, key) => list.map(o => ({ ...o, name: o.id, sub: '', ...pick(`detail.${key}.${o.id}`) }));
 const WEB_STEPS = [[.5, 10000], [1, 20000], [2, 35000], [3, 50000], [4, 65000], [5, 80000], [6, 100000]]
@@ -360,7 +360,7 @@ function ringFront(f) {
   ring.cards.forEach((card, i) => { card.classList.toggle('is-front', i === f); card.setAttribute('aria-selected', String(i === f)); });
   u.wrap.setAttribute('aria-activedescendant', '');
   u.cat.replaceChildren(sign(c.id, c.name)); u.catSub.textContent = c.sub;
-  u.fName.textContent = it.name; u.fDesc.textContent = it.desc ? `${it.sub}. ${it.desc.split('\n')[0]}` : it.sub; // 무료 조건 같은 핵심이 sub에 있다
+  u.fName.textContent = it.name; u.fDesc.textContent = [it.sub, it.desc.split('\n')[0]].filter(Boolean).join('. '); // 무료 조건 같은 핵심이 sub에 있다
   u.count.querySelectorAll('.ring-dot').forEach((d, i) => { d.classList.toggle('on', i === f); d.setAttribute('aria-selected', String(i === f)); });
   selectTab(it.cat);
   if (window.gsap && !REDUCED) gsap.fromTo([u.fName, u.fDesc], { y: 14, opacity: 0 }, { y: 0, opacity: 1, duration: .3, stagger: .05, ease: 'back.out(2)' });
@@ -400,7 +400,7 @@ function peek(it, card) {
       el('p', { class: 'peek-cat', text: it.soon ? T('shelf.soonStamp') : CATS.find(c => c.id === it.cat)?.name || '' }),
       el('p', { class: 'peek-sub', text: it.sub }),
       it.soon ? null : el('p', { class: 'peek-price' }, F('shelf.peekPrice', { 가격: el('b', { text: it.priceText }) })),
-      ex.length ? el('ul', { class: 'peek-ex' }, ex.map(x => el('li', { text: x[0] }))) : null,
+      ex.length ? el('ul', { class: 'peek-ex' }, ex.map(x => el('li', { text: x[0] || x[1] }))) : null,
     ]));
   // 칸 오른쪽에 띄우고, 자리가 없으면 왼쪽
   const r = card.getBoundingClientRect(), w = 280, gap = 14;
@@ -491,15 +491,15 @@ function openDetail(it, prev) {
   const uses = it.kind === 'read' ? null : USES[it.id]; // 낭독은 칸이 '읽을 글'이라 예시를 넣으면 값이 바뀐다
   if (uses) {
     const t = body.querySelector('textarea');
-    const box = el('div', { class: 'box' }, [el('h3', { text: uses.q })]);
+    const box = el('div', { class: 'box' }, [uses.q ? el('h3', { text: uses.q }) : null]);
     const add = x => {
-      const line = x[0] + (x[1] ? ` — ${x[1]}` : '');
+      const line = x.filter(Boolean).join(' — ');
       if (!t.value.split('\n').includes(line)) { t.value = t.value.trim() ? `${t.value.trim()}\n${line}` : line; t.dispatchEvent(new Event('input')); } // 적어 둔 걸 지우지 않고 더한다
       t.focus(); t.setSelectionRange(t.value.length, t.value.length);
       wiggle(t); say(T('exampleAdded'));
     };
     // 적을 칸이 없는 상품(DM 해금)은 예시 칸 자체를 두지 않는다
-    if (t) { box.append(el('div', { class: 'chips' }, uses.ex.map(x => el('button', { class: 'chip', onclick: () => add(x) }, [x[0], el('small', { text: x[1] })])))); body.prepend(box); }
+    if (t) { box.append(el('div', { class: 'chips' }, uses.ex.map(x => el('button', { class: 'chip', onclick: () => add(x) }, x[0] ? [x[0], el('small', { text: x[1] })] : [x[1]])))); body.prepend(box); }
   }
   updatePrice();
   detail.setAttribute('aria-hidden', 'false'); document.documentElement.classList.add('locked');
@@ -720,7 +720,7 @@ const BUILD = {
   },
   read(body, it) {
     state.draft.tier = was(READ_TIERS) || READ_TIERS[1];
-    body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.readTierTitle') }), chips(READ_TIERS.map(t => ({ ...t, sub: T('detail.readTierSub', { 값: t.rate, 설명: t.sub }) })), state.draft.tier.id, t => { state.draft.tier = t; updatePrice(); })]));
+    body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.readTierTitle') }), chips(READ_TIERS.map(t => ({ ...t, sub: T('detail.readTierSub', { 값: t.rate, 설명: t.sub }).replace(/ · $/, '') })), state.draft.tier.id, t => { state.draft.tier = t; updatePrice(); })]));
     const count = el('b', { text: '0' });
     const t = noteField(body, it.field, it.hint);
     const recount = () => { state.draft.chars = [...t.value].filter(c => c !== '\n' && c !== '\r').length; count.textContent = man(state.draft.chars); updatePrice(); };
@@ -755,14 +755,14 @@ const BUILD = {
   ask(body, it) { if (it.price != null) BUILD.qty(body, it); else noteField(body, it.field, it.hint); },
   dm(body) {
     body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.dmFreeTitle') }), el('p', { style: 'margin:0', id: 'dm-free' })]),
-      el('div', { class: 'box' }, [el('h3', { text: T('detail.dmHowTitle') }), el('p', { style: 'margin:0;white-space:pre-line', text: T('detail.dmHow') })]));
+      T('detail.dmHow') ? el('div', { class: 'box' }, [el('h3', { text: T('detail.dmHowTitle') }), el('p', { style: 'margin:0;white-space:pre-line', text: T('detail.dmHow') })]) : '');
   },
   draw(body, it) {
     // 그림 커미션 담당 캐릭터가 따로 맞는다(상점 주인 말풍선처럼)
     const start = state.draft.prev?.hours || 1, name = T('detail.artistName');
     const line = el('p', { text: T('detail.artistHours', { 시간: dur(start), 가격: won(drawPrice(start)) }) });
-    body.append(el('div', { class: 'box artist' }, [icon('artist', 'artist-img'),
-      el('div', { class: 'artist-bubble' }, name ? [el('b', { text: name }), line] : [line])]));
+    body.append(el('div', { class: 'box artist' }, [icon('artist', 'artist-img'), // 대사가 비면 말풍선 없이 그림만
+      name || line.textContent ? el('div', { class: 'artist-bubble' }, name ? [el('b', { text: name }), line] : [line]) : null]));
     timeBar(body, { steps: DRAW_STEPS, min: DRAW_MIN, max: 100, scale: 'log', snapTo: drawSnap, start, fmt: h => h < 1 ? Math.round(h * 60) + 'm' : h + 'h',
       card: h => ({ head: dur(h), title: won(drawPrice(h)) }),
       onChange: (h, crossed) => { if (crossed) line.textContent = T('detail.artistHours', { 시간: dur(h), 가격: won(drawPrice(h)) });
@@ -778,7 +778,7 @@ const BUILD = {
   bot(body, it) {
     state.draft.tier = was(BOT_TIERS) || BOT_TIERS[0];
     body.append(el('div', { class: 'box' }, [el('h3', { text: T('detail.botTierTitle') }),
-      chips(BOT_TIERS.map(t => ({ ...t, sub: T('detail.botTierSub', { 제작비: won(deal(it, t.build)), 월: won(t.month), 설명: t.sub }) })), state.draft.tier.id, t => { state.draft.tier = t; updatePrice(); })]));
+      chips(BOT_TIERS.map(t => ({ ...t, sub: T('detail.botTierSub', { 제작비: won(deal(it, t.build)), 월: won(t.month), 설명: t.sub }).replace(/ · $/, '') })), state.draft.tier.id, t => { state.draft.tier = t; updatePrice(); })]));
     noteField(body, it.field, it.hint);
     body.append(el('p', { class: 'note', text: T('detail.botNote') }));
   },
@@ -1102,16 +1102,18 @@ $('.doodles').replaceChildren(...DOODLES.map(([n, x, y, r]) => { const d = img(`
   dlg.addEventListener('click', e => { if (e.target === dlg) dlg.close(); });
   dlg.addEventListener('close', () => { try { localStorage.setItem(INTRO_KEY, '1'); } catch {} });
   $('#intro-open').onclick = open;
+  $('#intro-open').hidden = !T('page.introText'); // 소개 글을 비우면 소개 창도 단추도 없다
+  if (T('page.introText')) {
   let seen = false; try { seen = localStorage.getItem(INTRO_KEY) === '1'; } catch {}
-  if (!seen) setTimeout(open, REDUCED ? 0 : 900); }
+  if (!seen) setTimeout(open, REDUCED ? 0 : 900); } }
 { const b = $('#calm'); b.textContent = T(REDUCED ? 'page.calmOff' : 'page.calmOn');
   b.onclick = () => { try { localStorage.setItem(CALM_KEY, REDUCED ? '0' : '1'); } catch {} location.reload(); }; }
 // index.html에 적힌 글도 여기서 바꿔 끼운다(data-t: 글, data-t-alt: 그림 설명, data-t-label: 읽어 주는 이름, data-t-ph: 흐린 글)
-{ const put = (sel, f) => document.querySelectorAll(sel).forEach(n => { const k = n.getAttribute(sel.slice(1, -1)), v = T(k); if (v) f(n, v); });
+{ const put = (sel, f) => document.querySelectorAll(sel).forEach(n => { const k = n.getAttribute(sel.slice(1, -1)); if (pick(k) != null) f(n, T(k)); }); // dialogue.js에서 비운 글('')은 비운다
   put('[data-t]', (n, v) => { n.textContent = v; }); put('[data-t-alt]', (n, v) => { n.alt = v; });
   put('[data-t-label]', (n, v) => n.setAttribute('aria-label', v)); put('[data-t-ph]', (n, v) => { n.placeholder = v; });
   if (D.page?.title) document.title = D.page.title;
-  if (D.page?.description) document.querySelector('meta[name=description]')?.setAttribute('content', D.page.description);
+  if (D.page?.description != null) document.querySelector('meta[name=description]')?.setAttribute('content', D.page.description);
   document.getElementById('send-fail').replaceChildren(...F('orderForm.failHelp', { DM: el('a', { href: 'https://discord.com/users/823053384633417738', target: '_blank', rel: 'noopener', text: T('orderForm.failDm') }) })); }
 loadCart(); renderRail(); renderShelf(); renderExtras(); renderCart();
 setTimeout(() => say(T('hello')), 600); poke();

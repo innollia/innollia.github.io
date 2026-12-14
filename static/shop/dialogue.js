@@ -17,7 +17,7 @@ window.DIALOGUE = {
     voice: '글카스 대신 읽어드립니다.',
     brain: '내가 하늘 위에 서겠다.',
     ss0: '잡다한 기능 많아지기',
-    me: '이놀아안 본체 대여.',
+    me: '',
   },
 
   // 상품 창을 열었을 때
@@ -34,7 +34,8 @@ window.DIALOGUE = {
     partner: "나의 동료가 되거라. 멜론 머스크는 '유능함' + '같은 비전을 공유'하는 동료를 구하라고 함.", // 안에 ' 를 쓰려고 바깥을 " 로 감쌌다
   },
   soonItem: '{이름}은(는) 아직 입고 전이야. 사실 요청만 하면 여기 없는것도 해줄거야',
-  // 비워 둔 대사('')는 말하지 않는다. 말풍선에는 하던 말이 그대로 남는다
+  // 비워 둔 글('')은 나오지 않는다. 대사는 말풍선에 하던 말이 남고, 화면 글은 그 줄이 안 보인다.
+  // 12-14: Claude가 지어 넣은 글은 사용자 말로 모두 비웠다. Claude가 새 글을 지어 넣지 않는다
   editing: '',
   editingNow: '',
   exampleAdded: '',
@@ -43,18 +44,18 @@ window.DIALOGUE = {
 
   // 게임 시간 막대
   hours: '{시간}시간.',
-  hoursExact: '{시간}시간이면 「{게임}」 정도 나와.',
-  hoursMore: '{시간}시간. 「{게임}」({걸린}시간)보다 조금 더 들어가.',
+  hoursExact: '',
+  hoursMore: '',
   // 웹사이트 시간 막대가 단계를 넘을 때
   webStep: '{단계}! {가격}.',
   // 동업자: PICO-8 게임
   cartPlay: '이정도 수준으로 만들어도 되니까 도전하렴.',
-  webGamePlay: '{이름}, 여기서 바로 돼.',
-  cartBaking: '{이름}은(는) 아직 웹용으로 굽는 중이야.',
+  webGamePlay: '',
+  cartBaking: '',
 
   // 왼쪽 위 간판을 눌렀을 때 / 빨리 다섯 번 눌러서 입이 물었을 때
-  signPoke: ['간판 만지지 마.', '아야.', '그거 내 앞니야.', '또 누르면 문다.', '간지러워.'],
-  signBite: '문다고 했지.',
+  signPoke: '',
+  signBite: '',
 
   // 담기
   added: '',
@@ -62,7 +63,7 @@ window.DIALOGUE = {
 
   // 장바구니·주문서
   cartEmptied: '',
-  undone: '되돌렸어.',
+  undone: '',
   order: '',
   more: '',
   sent: '',
@@ -96,16 +97,16 @@ window.DIALOGUE = {
   // 맨 위 간판 둘레
   page: {
     title: '봉봉봉',                                   // 브라우저 탭에 뜨는 이름
-    signSmall: '어서오십쇼! 이길드에!',                 // 간판 밑 작은 글
-    description: '이놀아안이 시키는 거 해드리는 가게. 게임·웹사이트·낭독·노래·신탁·봇.', // 검색·링크 미리보기 설명
+    signSmall: '',                 // 간판 밑 작은 글
+    description: '', // 검색·링크 미리보기 설명
     keeperLabel: '상점 주인',                          // 화면 읽기 프로그램이 읽는 이름(눈에는 안 보임)
     railLabel: '진열대',                               // 〃
     calmOn: '움직임 줄이기',                            // 왼쪽 위 작은 단추(누르면 효과가 멈춘다)
     calmOff: '움직임 켜기',
     // 처음 들어오면 한 번 뜨는 가게 소개(\n은 줄바꿈). 왼쪽 위 '이 가게는?'으로 다시 연다
-    introOpen: '이 가게는?',
-    introTitle: '봉봉봉을 여는 이유',
-    introText: '아안이 이번에 게임을 만들어 출시해 보려고 해요. 그런데 돈이 없어요!\n그래서 후원금을 모으려고 이렇게 커미션을 엽니다.\n\n후원해 주신 분들께는 나중에 인디게임 행사에 부스를 열게 되면 행사 무료 티켓이라도 드릴게요.',
+    introOpen: '',
+    introTitle: '',
+    introText: '',
     introGo: '구경하기',
     // 간판 밑 모금 게이지(목표는 stock.js goal, 모인 돈은 명예의 전당 supporters.json 합계)
     goalText: '목표 {목표}',
@@ -113,11 +114,11 @@ window.DIALOGUE = {
 
   // 범주 탭. name은 탭 이름, sub는 그 밑 작은 글
   cats: {
-    make: { name: '제작소', sub: '게임·웹사이트·봇' },
-    voice: { name: '목소리', sub: '낭독·노래' },
-    brain: { name: '머리 빌리기', sub: '신탁·조사·대행' },
-    ss0: { name: 'ss0 봇', sub: '해금·기능 추가' },
-    me: { name: '이놀아안', sub: '남장·여장·감자' },
+    make: { name: '제작소', sub: '' },
+    voice: { name: '목소리', sub: '' },
+    brain: { name: '머리 빌리기', sub: '' },
+    ss0: { name: 'ss0 봇', sub: '' },
+    me: { name: '이놀아안', sub: '' },
   },
 
   // 상품. 칸마다 이렇게 쓴다(없는 줄은 그 상품에 안 쓰이는 것)
@@ -126,55 +127,55 @@ window.DIALOGUE = {
   //   field 적는 칸 제목 · hint 적는 칸에 흐리게 보이는 글 · unit 개수 단위
   trialBadge: '시범가', // 시범가 상품의 모서리 딱지(어느 상품이 시범가인지는 올투모로우 재고·가격에서 고른다)
   goods: {
-    game: { name: '게임 제작', sub: '시간을 끌어서 퀄리티를 골라요', price: '', badge: '간판', // 가격표는 stock.js 값으로 자동
+    game: { name: '게임 제작', sub: '', price: '', badge: '간판', // 가격표는 stock.js 값으로 자동
       desc: '',
-      field: '어떤 게임이었으면 해요?', hint: '장르, 분위기, 참고할 게임, 누구에게 줄 건지…' },
+      field: '', hint: '' },
     web: { name: '웹사이트', sub: '최대 6시간', price: '',
       desc: '',
-      field: '무슨 사이트?', hint: '목적, 들어갈 내용, 참고 사이트…' },
-    bot: { name: '새 디스코드 봇', sub: '제작 + 서버비 포함 월 유지', price: '',
-      desc: '제작비는 완성 후 한 번, 월 유지비(서버비 포함)는 매달 먼저.',
-      field: '어떤 봇?', hint: '서버, 하고 싶은 일, 참고할 봇…' },
-    read: { name: '글 읽어주기', sub: '띄어쓰기 포함 글자당', price: '글자당 10~50원',
+      field: '무슨 사이트?', hint: '' },
+    bot: { name: '새 디스코드 봇', sub: '', price: '',
       desc: '',
-      field: '읽을 글', hint: '여기에 붙여 넣으면 글자 수를 세요' },
-    song: { name: '노래 1곡', sub: '불러 드려요', price: '2,000원', unit: '곡',
+      field: '어떤 봇?', hint: '' },
+    read: { name: '글 읽어주기', sub: '', price: '글자당 10~50원',
       desc: '',
-      field: '곡 제목 / 가수', hint: '' },
-    oracle: { name: '신탁', sub: '개인 고민 ~ 업무 자동화', price: '원하는데로', badge: '자율',
-      desc: '값은 답을 듣고 주고 싶은 만큼.',
-      field: '물어볼 것', hint: '고민, 자동화하고 싶은 업무, 무엇이든' },
-    research: { name: '지식을 배우다', sub: '무지막지하게 마이너해도 OK', price: '10,000원',
+      field: '읽을 글', hint: '' },
+    song: { name: '노래 1곡', sub: '', price: '2,000원', unit: '곡',
+      desc: '',
+      field: '', hint: '' },
+    oracle: { name: '신탁', sub: '', price: '원하는데로', badge: '자율',
+      desc: '',
+      field: '물어볼 것', hint: '' },
+    research: { name: '지식을 배우다', sub: '', price: '10,000원',
       desc: 'AI한테 물어도 안 나오는 각종 정보를 가능한 한계까지 조사합니다.',
-      field: '무엇을 조사할까요?', hint: '' },
-    xpost: { name: 'X 대리 포스트', sub: '이놀아안 계정에 똥글 싸기', price: '1,000원', unit: '개',
-      desc: '쓰고 싶은 헛소리를 이놀아안 X 계정으로 그대로 올려 드려요. 다들 이놀아안이 쓴 줄 알아요.\n남 저격·혐오·범죄만 빼고 다 올려요.',
-      field: '올릴 글', hint: '이놀아안이 쓴 것처럼, 그대로 올라가요' },
-    dm: { name: 'ss0 DM 해금', sub: '다른 상품 사면 공짜', price: '5,000원', badge: '서비스',
-      desc: '이놀아안이 확인하고 직접 열어 줘요. 혼자 살 땐 5,000원, 열린 뒤에 내요.' },
-    ss0feat: { name: 'ss0 기능 추가', sub: '이놀아안이 검토 후 가격 책정', price: '검토 후 가격',
+      field: '', hint: '' },
+    xpost: { name: 'X 대리 포스트', sub: '', price: '1,000원', unit: '개',
       desc: '',
-      field: '원하는 기능 설명', hint: '예) /별명 치면 서버 밈으로 랜덤 칭호 붙여 주기' },
-    draw: { name: '그림 그리기', sub: '이놀아안이 직접 그려요', price: '', // 가격표는 stock.js 시급의 두 배로 자동
-      desc: 'AI 안 써요.',
+      field: '올릴 글', hint: '' },
+    dm: { name: 'ss0 DM 해금', sub: '', price: '5,000원', badge: '서비스',
+      desc: '' },
+    ss0feat: { name: 'ss0 기능 추가', sub: '', price: '검토 후 가격',
+      desc: '',
+      field: '', hint: '' },
+    draw: { name: '그림 그리기', sub: '', price: '', // 가격표는 stock.js 시급의 두 배로 자동
+      desc: '',
       field: '어떤 그림?', hint: '그릴 것, 분위기, 참고 그림, 어디에 쓸 건지…' },
-    partner: { name: '동업자 되기', sub: 'PICO-8로 뭐라도 만들어 와', price: '0원 · 도전', badge: '모집',
-      desc: '내 사업시도의 동료가 되고 싶다면, PICO-8 독학해서 뭐라도 작동하는 거 하나 가져와요. 검토해 줄게요.\n아래는 제가 PICO-8로 만든 것들이에요.',
-      field: '만든 게임 링크나 설명', hint: 'itch.io 링크, .p8 파일 위치, 무슨 게임인지' },
-    namjang: { name: '남장', sub: '이놀아안이 남장해요', price: '검토 후 가격', unit: '번', // 가격을 stock.js에 넣으면 그 값으로 자동
+    partner: { name: '동업자 되기', sub: '', price: '0원 · 도전', badge: '모집',
       desc: '',
-      field: '어떤 남장?', hint: '콘셉트, 옷, 어디에 쓸 건지…' },
-    yeojang: { name: '여장', sub: '이놀아안이 여장해요', price: '검토 후 가격', unit: '번',
+      field: '', hint: '' },
+    namjang: { name: '남장', sub: '', price: '검토 후 가격', unit: '번', // 가격을 stock.js에 넣으면 그 값으로 자동
       desc: '',
-      field: '어떤 여장?', hint: '콘셉트, 옷, 어디에 쓸 건지…' },
+      field: '어떤 남장?', hint: '' },
+    yeojang: { name: '여장', sub: '', price: '검토 후 가격', unit: '번',
+      desc: '',
+      field: '어떤 여장?', hint: '' },
     potato: { name: '감자 사주기', sub: '그냥 후원', price: '원하는 만큼',
       desc: '',
-      field: '한마디', hint: '안 적어도 돼요' },
+      field: '한마디', hint: '' },
     // 입고 예정(아직 못 사는 것)
     giftgame: { name: '선물 게임', sub: '생일·기념일용 이상한거' },
     aisetup: { name: 'AI 작업환경 세팅', sub: '내 컴퓨터에 딸깍뭉텡이 깔고 키우기' },
-    playtest: { name: '플레이테스트', sub: '버그·재미 리포트' },
-    trpg: { name: 'TRPG 캐릭터 패키지', sub: '과거사·능력·시트' },
+    playtest: { name: '플레이테스트', sub: '' },
+    trpg: { name: 'TRPG 캐릭터 패키지', sub: '' },
     theme: { name: '개인 등장 테마', sub: '8비트 BGM 루프' },
   },
 
@@ -188,27 +189,27 @@ window.DIALOGUE = {
     soldOut: '일시품절',                                // 품절 상품의 담기 단추
     // 웹사이트: 시간 막대 일곱 칸(순서대로 30분, 1, 2, 3, 4, 5, 6시간)
     webSteps: [
-      { title: '한 장짜리', desc: '사진 몇 장과 글이 들어간 한 페이지.' },
-      { title: '꾸민 한 장', desc: '움직이는 장식, 음악, 숨은 버튼 하나.' },
-      { title: '여러 장', desc: '메뉴가 있고 페이지가 3~4개.' },
-      { title: '놀거리 있는 사이트', desc: '퀴즈·방명록 같은 작은 기능 하나.' },
-      { title: '작은 도구', desc: '입력하면 계산·변환해 주는 사이트.' },
-      { title: '이벤트 사이트', desc: '기념일·행사용, 연출 듬뿍.' },
-      { title: '최대치', desc: '6시간 꽉 채운 사이트.' },
+      { title: '한 장짜리', desc: '' },
+      { title: '꾸민 한 장', desc: '' },
+      { title: '여러 장', desc: '' },
+      { title: '놀거리 있는 사이트', desc: '' },
+      { title: '작은 도구', desc: '' },
+      { title: '이벤트 사이트', desc: '' },
+      { title: '최대치', desc: '' },
     ],
     halfHour: '30분',
     hoursN: '{시간}시간',
     minutesN: '{분}분',
     // 그림 그리기: 캐릭터 말풍선(비우면 이름 줄이 안 나온다)
     artistName: '',
-    artistHours: '{시간}이면 {가격}.',
+    artistHours: '',
     // 시간 막대 밑 도움말(손가락 화면 / 마우스 화면)
-    barHintTouch: '끌어서 시간 정하기',
-    barHintMouse: '끌어서 시간 정하기 · 손잡이를 누른 뒤 키보드 ←/→도 돼요',
+    barHintTouch: '',
+    barHintMouse: '',
     barLabel: '작업 시간',
 
     // 글 읽어주기
-    readTierTitle: '연기 등급',
+    readTierTitle: '',
     readTiers: {
       plain: { name: '담백', sub: '또박또박' },
       base: { name: '기본', sub: '자연스럽게' },
@@ -217,7 +218,7 @@ window.DIALOGUE = {
     },
     readTierSub: '{값}원/자 · {설명}',
     readCount: '띄어쓰기 포함 {글자}자 · 최소 1,000원',
-    readTrial: ' · 아직 시범가예요',                  // 시범가일 때만 위 줄 뒤에 붙는다(시범가는 올투모로우 재고·가격에서 켜고 끈다)
+    readTrial: '',                  // 시범가일 때만 위 줄 뒤에 붙는다(시범가는 올투모로우 재고·가격에서 켜고 끈다)
     readPrice: '{등급} · {값}원/자',
     readSum: '{등급} · {글자}자',
 
@@ -228,22 +229,22 @@ window.DIALOGUE = {
     qtyEach: '{가격} / {단위}',
 
     // 동업자 되기
-    cartsTitle: '내가 만든 것들',
+    cartsTitle: '',
     carts: { bounce: '바운스', curser2: '커서 2', squashy: '스퀴시', train: '트레인', eatkano: '잇 카노' },
-    cartTry: '눌러서 해 보기',
-    cartBaking: '{이름}\n카트리지 굽는 중...\n곧 여기서 바로 할 수 있어요',
+    cartTry: '',
+    cartBaking: '{이름}',
     cartBar: '화면을 한 번 누르면 시작 · 방향키 + Z/X',
-    webGameBar: '처음 여는 데 몇 초 걸려요',
+    webGameBar: '',
     partnerPrice: '도전장',
     partnerZero: '0원',
 
     // 신탁(값 고르기). 출처 글은 라이선스상 꼭 있어야 하니 {링크}와 출처는 지우지 말 것
-    payTitle: '얼마 낼래요?',
-    payZero: '일단 들어 볼게',
-    paySmall: '고마워요',      // 1만 원보다 적을 때
+    payTitle: '',
+    payZero: '',
+    paySmall: '',      // 1만 원보다 적을 때
     payBig: '끼룩끼룩',        // 1만 원 이상
     payInput: '직접 입력',
-    payPrice: '주고 싶은 만큼',
+    payPrice: '원하는 만큼',
     paySum: '자율',
     oracleCredit: '출처: C. Gilman 『Oracles from the Poets』, {링크} (CC BY 4.0)',
 
@@ -251,32 +252,32 @@ window.DIALOGUE = {
     dmFreeTitle: '무료 조건',
     dmFreeYes: '서비스입니다.',
     dmFreeNo: '엘렐렐레 레렐레렐 엘레레렐레레.',
-    dmHowTitle: '열리면 이렇게 돼요',
-    dmHow: "ss0에게 DM으로 말 걸면 바로 대화가 돼요. 횟수 제한도 없어요.\n매일 '오늘의 로어북'이 하나씩 새로 열리고, 열린 건 계속 쌓여요. 못 들른 날 몫도 다음에 한꺼번에 열려요.\n카드 단추(해보기·내 로어북·서술 켜기/끄기)로 바로 놀 수 있어요.\n일요일엔 세계관이 열려요. '세계관 켜기'를 누르면 끌 때까지 그 세계 안에서 이야기해요. 바꾸거나 끄는 건 '내 로어북'에서 해요.",
+    dmHowTitle: '',
+    dmHow: '',
     dmFreePrice: '무료 해금',
 
     // ss0 기능 추가
-    featTitle: '어떤 종류?',
+    featTitle: '',
     featKinds: {
-      cmd: { name: '간단 명령', sub: '랜덤 별명·명대사 뽑기' },
-      data: { name: '놀이·데이터', sub: '밈 빙고·퀴즈·파티 모집' },
-      ui: { name: '버튼·화면', sub: 'TRPG 시트·작곡 릴레이 진행' },
-      ai: { name: 'AI 연동', sub: '전용 페르소나·요약' },
-      mem: { name: '기억·외부 연동', sub: '장기 기억·자동 알림' },
+      cmd: { name: '간단 명령', sub: '' },
+      data: { name: '놀이·데이터', sub: '' },
+      ui: { name: '버튼·화면', sub: '' },
+      ai: { name: 'AI 연동', sub: '' },
+      mem: { name: '기억·외부 연동', sub: '' },
     },
     featNote: '', // 비우면 안 나온다
-    featPrice: '이놀아안 검토 후 가격 책정',
+    featPrice: '검토 후 가격',
     featWait: '견적 대기',
 
     // 새 디스코드 봇
-    botTierTitle: '봇 크기',
+    botTierTitle: '',
     botTiers: {
-      mini: { name: '꼬마 봇', sub: '명령 5개 이하, AI 없음' },
-      work: { name: '일꾼 봇', sub: '버튼·모달·저장' },
-      soul: { name: '영혼 봇', sub: 'AI 캐릭터·기억 (토큰 포함)' },
+      mini: { name: '꼬마 봇', sub: '' },
+      work: { name: '일꾼 봇', sub: '' },
+      soul: { name: '영혼 봇', sub: '' },
     },
     botTierSub: '{제작비} + 월 {월} · {설명}',
-    botNote: '월 유지비에는 서버비와 고장 수리가 들어 있어요. 끊으면 봇도 쉬어요.',
+    botNote: '',
     botPrice: '제작비 (월 {월} 별도)',
     botSum: '{등급} · 월 {월}',
 
@@ -305,7 +306,7 @@ window.DIALOGUE = {
   // 진열대 아래 두 칸
   extras: {
     soonTitle: '입고 예정',
-    soonSub: '곧 들어와요',
+    soonSub: '',
     hallTitle: '똘라따무',
     hallSub: '봉 신주해 를비소',
     hallEmpty: '아직이 술 마신다요. 티-원이 되어 주세요!',
@@ -315,7 +316,7 @@ window.DIALOGUE = {
   // 아래 장바구니 막대
   cart: {
     total: '합계 (후불)',
-    empty: '비어 있어요. 마음에 드는 걸 골라 봐요!',
+    empty: '',
     order: '주문하기',
     orderN: '주문하기 ({개수})',
     edit: '수정',
@@ -331,7 +332,7 @@ window.DIALOGUE = {
     code: '주문번호',
     title: '주문서',
     more: '← 더 고르기',
-    note: '요청 사항 (수정할 수 있어요)',
+    note: '요청 사항',
     edit: '수정',
     remove: '빼기',
     total: '합계 {합계}',
