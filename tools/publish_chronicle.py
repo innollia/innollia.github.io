@@ -5,7 +5,7 @@
 - 바뀐 것이 있을 때만 data.json과 승인된 그림만 커밋해 올린다. 그사이 원격이 앞서 있으면 맞추고 한 번 더 한다.
 - 기록은 LOG에 남긴다(비밀이 나올 수 있는 글 내용은 남기지 않는다).
 """
-import os, subprocess, sys
+import json, os, subprocess, sys
 from datetime import datetime
 from pathlib import Path
 
@@ -53,6 +53,11 @@ def build():
 def publish():
     sync()
     summary = build()
+    # 만든 시각(gen)만 바뀐 것은 올리지 않는다
+    old = json.loads(git('show', 'HEAD:' + PATHS[0]).stdout)
+    new = json.loads((WORK / PATHS[0]).read_text(encoding='utf-8'))
+    if dict(old, gen='') == dict(new, gen=''):
+        git('checkout', '-q', 'HEAD', '--', PATHS[0])
     git('add', '-A', '--', *[p for p in PATHS if (WORK / p).exists()])
     if not git('diff', '--cached', '--quiet', check=False).returncode:
         return f'바뀐 것 없음 ({summary})'
