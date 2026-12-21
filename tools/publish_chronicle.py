@@ -13,6 +13,8 @@ REPO = 'https://github.com/innollia/innollia.github.io.git'
 WORK = Path(os.environ.get('CHRONICLE_WORK', Path.home() / '.all-tomorrow' / 'chronicle-build' / 'innollia.github.io'))
 LOG = WORK.parent / 'publish.log'
 PUSH = ['git', '-c', 'credential.helper=', '-c', 'credential.helper=!gh auth git-credential', 'push', 'origin', 'HEAD:main']
+# 한 번에 이보다 많이 줄면 위키가 고쳐지는 중이라고 보고 올리지 않는다
+DROP_LIMIT = 3
 PATHS = ['static/chronicle/data.json', 'static/chronicle/img/dc']
 
 
@@ -58,6 +60,11 @@ def publish():
     new = json.loads((WORK / PATHS[0]).read_text(encoding='utf-8'))
     if dict(old, gen='') == dict(new, gen=''):
         git('checkout', '-q', 'HEAD', '--', PATHS[0])
+    # 위키를 다른 세션이 옮기는 중에 읽으면 메모가 한꺼번에 빠져 보인다. 크게 줄면 올리지 않고 다음 차례를 기다린다
+    fresh = lambda d: sum(e['s'] == 'dc' and e['t'] >= '2026-09-27' for e in d['entries'])
+    if fresh(new) < fresh(old) - DROP_LIMIT:
+        git('checkout', '-q', 'HEAD', '--', PATHS[0])
+        raise RuntimeError(f'쇠판 메모가 {fresh(old)}편에서 {fresh(new)}편으로 줄어 올리지 않음(위키를 고치는 중일 수 있음)')
     git('add', '-A', '--', *[p for p in PATHS if (WORK / p).exists()])
     if not git('diff', '--cached', '--quiet', check=False).returncode:
         return f'바뀐 것 없음 ({summary})'
@@ -71,6 +78,9 @@ def publish():
 
 def main():
     for attempt in (1, 2):
+        if attempt == 2:
+            import time
+            time.sleep(60)
         try:
             log(publish())
             return 0
