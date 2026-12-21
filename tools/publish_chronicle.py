@@ -53,7 +53,7 @@ def build():
 def publish():
     sync()
     summary = build()
-    git('add', '-A', '--', *PATHS)
+    git('add', '-A', '--', *[p for p in PATHS if (WORK / p).exists()])
     if not git('diff', '--cached', '--quiet', check=False).returncode:
         return f'바뀐 것 없음 ({summary})'
     git('commit', '-q', '-m',
