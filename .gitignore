@@ -33,5 +33,3 @@ Thumbs.db
 문장생성기/common_*.json
 문장생성기/AllNouns.js
 
-# 연대기: 배포 때 노션 그림을 받아 둔다(tools/build_chronicle.py)
-/static/chronicle/img/dc/

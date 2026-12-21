@@ -1,30 +1,29 @@
-"""쇠판(노션)의 새 메모를 메모 연대기에 합친다(배포 때 Actions가 실행, 결과물은 git에 넣지 않는다).
+"""쇠판 위키 파일의 새 메모를 메모 연대기에 합친다(이 PC에서 실행, 결과의 공개분만 git에 넣는다).
 
-사용법: CHRONICLE_NOTION_TOKEN=... python tools/build_chronicle.py
-입력: static/chronicle/data.json (2026-09-27에 굳힌 739편)
-결과: 같은 파일에 새 메모를 더해 덮어쓴다. 노션은 읽기만 한다.
-공개 메모 본문의 그림 블록은 static/chronicle/img/dc/에 webp로 받아 붙인다(노션 주소는 곧 만료된다).
+사용법: python tools/build_chronicle.py [쇠판 폴더]   (기본 C:\\Users\\fixme\\life-wiki\\쇠판)
+입력: 쇠판 폴더의 기록/*.md, 판/*.md, static/chronicle/data.json
+결과: data.json을 스냅샷(2026-09-27에 굳힌 739편) + 지금 공개할 새 메모로 다시 쓴다. 위키는 읽기만 한다.
+그림은 tools/chronicle_images_ok.txt에 이름이 있는 것만 static/chronicle/img/dc/에 webp로 넣는다.
 
-기본은 공개다. 노션의 `블로그` 칸이 봉인/비공개면 그대로 따른다.
-DEFAULT_FROM 앞의 글은 칸에 표시한 것만 들어간다.
+쇠판은 2026-12-22에 노션에서 위키 파일로 옮겼다. 위키는 이 PC에만 있으므로 배포(Actions)가 아니라 여기서 만든다.
+기본은 공개다. 기록의 `블로그` 값이 봉인/비공개면 그대로 따른다.
+DEFAULT_FROM 앞의 글은 값을 적은 것만 들어간다.
 규칙과 이유는 docs/chronicle-notion.md에 있다.
 """
-import hashlib, io, json, os, re, sys, time, urllib.error, urllib.request
+import hashlib, io, json, os, re, sys
 from collections import Counter
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
+from urllib.parse import unquote
 
 DATA = Path('static/chronicle/data.json')
 IMG_DIR = Path('static/chronicle/img/dc')
 # 그림은 사람이 보고 통과시킨 것만 싣는다(복구 키 화면이 나간 일 뒤로, 2026-11-22). 한 줄에 그림 이름 하나
 IMG_OK = Path('tools/chronicle_images_ok.txt')
 IMG_SIDE = 1000
-LEDGER_ID = '71a71dc7-ed3b-4ea0-a8a9-baac564af728'
-RECORD_ID = '014d0ac7-ed2c-4aff-8e55-2991b58af391'
-API = 'https://api.notion.com/v1'
-NOTION_VERSION = '2026-03-11'
+WIKI = Path(os.environ.get('CHRONICLE_WIKI', r'C:\Users\fixme\life-wiki\쇠판'))
+IMG_EXT = ('.png', '.jpg', '.jpeg', '.webp', '.gif', '.bmp')
 PUBLIC, SEALED, PRIVATE = '공개', '봉인', '비공개'
-RETRIES = 6
 # 스냅샷에 든 마지막 메모의 다음 날. 이 앞의 글은 스냅샷이 맡으므로 다시 넣지 않는다
 CUTOFF = '2026-09-27T00:00'
 # 기본 공개로 바꾼 날. 이 앞의 글은 공개를 전제로 쓰지 않았으므로 표시가 있어야 나간다
@@ -37,11 +36,14 @@ IMAGE = re.compile(r'!\[[^\]]*\]\([^)]*(?:\)|$)', re.M)
 SECRET = re.compile(r'비번|비밀\s*번호|패스워드|password|passwd|\bpw\b|복구\s*키|recovery\s*key|인증\s*번호|\botp\b|시드\s*문구|seed\s*phrase|api[_ -]?key|secret|토큰|token', re.I)
 # 그림만 올린 메시지의 자리표시. 그림이 따로 붙으므로 글에서는 뺀다
 PLACEHOLDER = re.compile(r'^\((?:그림|파일)\)$', re.M)
+WIKILINK = re.compile(r'\[\[([^\]|]+)(?:\|([^\]]+))?\]\]')
 SIGNED = re.compile(r'https?://(?:cdn\.discordapp\.com|media\.discordapp\.net|[\w.-]*amazonaws\.com|file\.notion\.so)/\S*')
 
 
 def to_kst(value):
-    """노션 날짜를 연대기 시각 형식(KST, 분까지)으로"""
+    """기록일을 연대기 시각 형식(KST, 분까지)으로"""
+    # 위키로 옮기며 기간은 "시작 → 끝" 글이 됐다. 시작만 쓴다
+    value = (value or '').split('→')[0].strip()
     if not value:
         return ''
     if len(value) == 10:
@@ -51,6 +53,8 @@ def to_kst(value):
 
 def clean(text):
     text = PLACEHOLDER.sub('', SIGNED.sub('', IMAGE.sub('', text or '')))
+    # 위키 링크 [[문서|보이는 말]]은 보이는 말만 남긴다
+    text = WIKILINK.sub(lambda m: m.group(2) or m.group(1), text)
     return re.sub(r'\n{3,}', '\n\n', text).strip()
 
 
@@ -113,8 +117,10 @@ def merge(base, records, ledgers, read_body, read_images=lambda r: []):
             continue
         text = clean(combine(record['text'], read_body(record)))
         sealed = visibility(record, ledgers) == SEALED
-        if not sealed and SECRET.search(record['title'] + '\n' + text):
-            print('::warning::비밀로 보이는 말이 있어 뺀 메모 1편(노션 `블로그`를 봉인/비공개로 정하면 이 경고가 사라진다)')
+        boards = ' '.join(ledgers[i]['title'] for i in record['ledgers'] if i in ledgers)
+        # 판 이름도 본다("비밀번호" 판의 메모는 그 판에 적은 것만으로 실마리가 된다)
+        if not sealed and SECRET.search(record['title'] + '\n' + text + '\n' + boards):
+            print(f"비밀로 보이는 말이 있어 뺀 메모: {record.get('path', record['id'])} (`블로그`를 봉인/비공개로 적으면 이 줄이 사라진다)")
             continue
         # 봉인은 크기만 실으니 그림을 받지 않는다
         images = [] if sealed else read_images(record)
@@ -128,67 +134,87 @@ def merge(base, records, ledgers, read_body, read_images=lambda r: []):
                 heat=dict(sorted(Counter(e['t'][:10] for e in entries).items())))
 
 
-def plain(prop):
-    return ''.join(part.get('plain_text', '') for part in (prop or {}).get('title') or (prop or {}).get('rich_text') or [])
+# 같은 이름 문서는 위키로 옮기며 끝에 "(6자리)"가 붙었다. 보이는 이름에서는 뗀다
+DUP = re.compile(r' \([0-9a-f]{6}\)$')
+FRONT = re.compile(r'\A---\n(.*?)\n---\n?', re.S)
+LINK = re.compile(r'\[\[([^\]|#]+)')
+LOCAL_IMAGE = re.compile(r'!\[[^\]]*\]\(([^)]+)\)')
 
 
-def select(prop):
-    return ((prop or {}).get('select') or {}).get('name', '')
+def front(text):
+    """위키 파일의 frontmatter(값은 JSON이거나 그냥 글)와 그 뒤 본문"""
+    text = text.replace('\r\n', '\n')
+    m = FRONT.match(text)
+    if not m:
+        return {}, text
+    meta = {}
+    for line in m.group(1).splitlines():
+        if ':' not in line:
+            continue
+        key, value = line.split(':', 1)
+        key, value = key.strip().strip('"'), value.strip()
+        try:
+            meta[key] = json.loads(value)
+        except ValueError:
+            meta[key] = value
+    return meta, text[m.end():]
 
 
-def read_ledger(page):
-    p = page['properties']
-    return {'title': plain(p.get('판명')), 'blog': select(p.get('블로그')),
-            'tags': [t['name'] for t in (p.get('discord_tags') or {}).get('multi_select', [])]}
+def split_title(body, fallback):
+    """첫 `# 제목` 줄을 제목으로 떼고 나머지를 본문으로"""
+    m = re.match(r'\s*#\s+(.*)\n?', body)
+    if m:
+        return m.group(1).strip(), body[m.end():].strip()
+    return fallback, body.strip()
 
 
-def read_record(page):
-    p = page['properties']
+def page_id(meta, path):
+    """연대기 id를 노션 시절과 같게 두려고 노션 id(대시 붙인 꼴)를 먼저 쓴다"""
+    nid = str(meta.get('notion_id') or '').replace('-', '')
+    if len(nid) == 32:
+        return f'{nid[:8]}-{nid[8:12]}-{nid[12:16]}-{nid[16:20]}-{nid[20:]}'
+    if meta.get('discord_message_id'):
+        return 'discord:' + str(meta['discord_message_id'])
+    return 'wiki:' + path.stem
+
+
+def read_ledger(path):
+    meta, _ = front(path.read_text(encoding='utf-8'))
+    tags = meta.get('discord_tags') or []
+    title = DUP.sub('', path.stem)
+    return {'title': title, 'blog': str(meta.get('블로그') or ''), 'tags': tags if isinstance(tags, list) else []}
+
+
+def read_record(path):
+    meta, body = front(path.read_text(encoding='utf-8'))
+    title, body = split_title(body, path.stem)
+    title = DUP.sub('', title)
+    links = meta.get('쇠판') or []
     return {
-        'id': page['id'], 'title': plain(p.get('제목')), 'text': plain(p.get('원문')), 'blog': select(p.get('블로그')),
-        'type': select(p.get('유형')), 'status': select(p.get('sync_status')),
-        'when': ((p.get('기록일') or {}).get('date') or {}).get('start') or page.get('created_time', ''),
-        'ledgers': [r['id'] for r in (p.get('쇠판') or {}).get('relation', [])],
-        'archived': bool(page.get('archived') or page.get('in_trash')),
+        'id': page_id(meta, path), 'title': title, 'text': str(meta.get('원문') or ''), 'body': body,
+        'blog': str(meta.get('블로그') or ''), 'type': str(meta.get('유형') or ''), 'status': str(meta.get('sync_status') or ''),
+        'when': str(meta.get('기록일') or meta.get('만든날') or ''),
+        'ledgers': [m for link in (links if isinstance(links, list) else [links]) for m in LINK.findall(str(link))],
+        'archived': False, 'path': path,
     }
 
 
-def request(token, method, path, body=None):
-    req = urllib.request.Request(API + path, method=method, data=json.dumps(body).encode() if body is not None else None, headers={
-        'Authorization': 'Bearer ' + token, 'Notion-Version': NOTION_VERSION, 'Content-Type': 'application/json'})
-    for attempt in range(RETRIES):
-        try:
-            with urllib.request.urlopen(req, timeout=30) as res:
-                return json.load(res)
-        except urllib.error.HTTPError as err:
-            if err.code != 429 or attempt == RETRIES - 1:
-                raise
-            time.sleep(float(err.headers.get('Retry-After') or 2 ** attempt))
-
-
-def children(token, block):
-    blocks, cursor = [], None
-    while True:
-        got = request(token, 'GET', f'/blocks/{block}/children?page_size=100' + (f'&start_cursor={cursor}' if cursor else ''))
-        blocks += got['results']
-        cursor = got.get('next_cursor')
-        if not got.get('has_more'):
-            return blocks
-
-
-def image_urls(blocks):
-    """노션에 올린 그림 블록의 (블록 id, 받을 주소). 외부 링크 그림은 만료되는 서명 주소라 쓰지 않는다"""
+def image_files(record):
+    """본문이 상대 경로로 가리키는 그림 파일. 위키 밖이나 없는 파일은 빼고, 주소(http)는 쓰지 않는다"""
     out = []
-    for block in blocks:
-        image = block.get('image') if block.get('type') == 'image' else None
-        url = ((image or {}).get('file') or {}).get('url')
-        if url:
-            out.append((block['id'], url))
+    for target in LOCAL_IMAGE.findall(record.get('body', '')):
+        target = unquote(target.split(' ')[0])
+        if '://' in target or not target.lower().endswith(IMG_EXT):
+            continue
+        path = (record['path'].parent / target).resolve()
+        if path.is_file():
+            out.append(path)
     return out
 
 
-def image_name(block_id):
-    return hashlib.sha1(block_id.encode()).hexdigest()[:10] + '.webp'
+def image_name(path):
+    """그림 파일 내용으로 이름을 짓는다. 위키에서 자리를 옮겨도 이름이 그대로다"""
+    return hashlib.sha1(Path(path).read_bytes()).hexdigest()[:10] + '.webp'
 
 
 def approved():
@@ -197,10 +223,9 @@ def approved():
     return {line.split('#')[0].strip() for line in IMG_OK.read_text(encoding='utf-8').splitlines()} - {''}
 
 
-def save_image(block_id, data):
+def save_image(name, data):
     """그림을 긴 변 IMG_SIDE 이하 webp로 저장하고 [경로, 폭, 높이]를 돌려준다"""
     from PIL import Image
-    name = image_name(block_id)
     image = Image.open(io.BytesIO(data))
     image.load()
     if image.mode not in ('RGB', 'RGBA'):
@@ -211,54 +236,44 @@ def save_image(block_id, data):
     return [f'img/dc/{name}', image.width, image.height]
 
 
-def read_images(token, record, ok=None):
+def read_images(record, ok=None):
     ok = approved() if ok is None else ok
     saved = []
-    for block_id, url in image_urls(children(token, record['id'])):
-        if image_name(block_id) not in ok:
-            # 이름만 남긴다. 블로그 세션이 노션에서 그림을 보고 통과시키면 IMG_OK에 넣는다
-            print(f'검토 대기 그림: {image_name(block_id)} (기록 {record["id"]})')
+    for path in image_files(record):
+        name = image_name(path)
+        if name not in ok:
+            # 이름만 남긴다. 블로그 세션이 그림을 보고 통과시키면 IMG_OK에 넣는다
+            print(f'검토 대기 그림: {name} ({path})')
             continue
         try:
-            # 노션 파일 주소는 한 시간 남짓이면 만료되므로 읽은 즉시 받는다
-            with urllib.request.urlopen(url, timeout=60) as res:
-                saved.append(save_image(block_id, res.read()))
+            saved.append(save_image(name, path.read_bytes()))
         except (OSError, ValueError) as err:
             # 그림 하나가 안 돼도 글은 싣는다
-            print(f'::warning::그림 못 받음({block_id[:8]}): {type(err).__name__}')
+            print(f'그림 못 읽음({path.name}): {type(err).__name__}')
     return saved
 
 
-def query_all(token, source):
-    pages, cursor = [], None
-    while True:
-        body = {'page_size': 100, **({'start_cursor': cursor} if cursor else {})}
-        got = request(token, 'POST', f'/data_sources/{source}/query', body)
-        pages += got['results']
-        cursor = got.get('next_cursor')
-        if not got.get('has_more'):
-            return pages
+def snapshot(data):
+    """지난번에 더한 쇠판 메모를 빼서 스냅샷만 남긴다. 그래서 몇 번 돌려도 결과가 같다"""
+    old = [e for e in data['entries'] if e['s'] == 'dc' and e['t'] >= CUTOFF]
+    keep = [e for e in data['entries'] if not (e['s'] == 'dc' and e['t'] >= CUTOFF)]
+    imgs = data['stats'].get('imgs', 0) - sum(len(e.get('im', [])) for e in old)
+    return dict(data, entries=keep, stats=dict(data['stats'], imgs=imgs))
 
 
-def main():
-    token = os.environ.get('CHRONICLE_NOTION_TOKEN')
-    if not token:
-        print('CHRONICLE_NOTION_TOKEN 없음: 연대기는 스냅샷 그대로 둔다')
-        return
-    base = json.loads(DATA.read_text(encoding='utf-8'))
-    try:
-        ledgers = {p['id']: read_ledger(p) for p in query_all(token, LEDGER_ID)}
-        records = [read_record(p) for p in query_all(token, RECORD_ID)]
-        body = lambda r: request(token, 'GET', f"/pages/{r['id']}/markdown").get('markdown', '')
-        ok = approved()
-        merged = merge(base, records, ledgers, body, lambda r: read_images(token, r, ok))
-    except (urllib.error.URLError, KeyError, ValueError) as err:
-        # 노션이 안 돼도 사이트 배포는 막지 않는다. 연대기만 스냅샷으로 나간다
-        print(f'::warning::연대기 갱신 실패, 스냅샷 그대로 배포: {err}')
-        return
+def main(wiki=None):
+    wiki = Path(wiki) if wiki else WIKI
+    if not (wiki / '기록').is_dir():
+        print(f'쇠판 위키가 없음({wiki}): 연대기는 그대로 둔다')
+        return 1
+    base = snapshot(json.loads(DATA.read_text(encoding='utf-8')))
+    ledgers = {p.stem: read_ledger(p) for p in (wiki / '판').glob('*.md')}
+    records = [read_record(p) for p in sorted((wiki / '기록').glob('*.md'))]
+    ok = approved()
+    merged = merge(base, records, ledgers, lambda r: r['body'], lambda r: read_images(r, ok))
     DATA.write_text(json.dumps(merged, ensure_ascii=False, separators=(',', ':')), encoding='utf-8')
     print(f"연대기: 스냅샷 {len(base['entries'])}편 + 새 메모 {len(merged['entries']) - len(base['entries'])}편")
 
 
 if __name__ == '__main__':
-    sys.exit(main())
+    sys.exit(main(*sys.argv[1:]))

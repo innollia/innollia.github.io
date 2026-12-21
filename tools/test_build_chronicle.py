@@ -1,11 +1,12 @@
 """python -m unittest tools/test_build_chronicle.py"""
-import io, json, sys, tempfile, unittest, urllib.error
+import io, json, sys, tempfile, unittest
 from pathlib import Path
 from unittest import mock
 
 sys.path.insert(0, str(Path(__file__).parent))
-from build_chronicle import (PRIVATE, PUBLIC, RETRIES, SEALED, clean, combine, image_urls, merge, read_images, read_record, request,
-                             save_image, to_kst)
+import build_chronicle
+from build_chronicle import (PRIVATE, PUBLIC, SEALED, clean, combine, image_files, image_name, merge, read_images,
+                             read_ledger, read_record, save_image, snapshot, to_kst)
 
 
 def base():
@@ -21,6 +22,24 @@ def record(**over):
 
 
 LEDGERS = {'L': {'title': '260925', 'blog': '', 'tags': ['메모']}}
+
+
+def png():
+    from PIL import Image
+    raw = io.BytesIO()
+    Image.new('RGB', (4, 4)).save(raw, 'PNG')
+    return raw.getvalue()
+
+
+def wiki_record(root, name, text, files=()):
+    """root/기록/<name>.md와 root/<첨부 파일>을 만들고 읽은 기록을 돌려준다"""
+    for rel, data in dict(files).items():
+        (root / rel).parent.mkdir(parents=True, exist_ok=True)
+        (root / rel).write_bytes(data)
+    (root / '기록').mkdir(parents=True, exist_ok=True)
+    path = root / '기록' / f'{name}.md'
+    path.write_text(text, encoding='utf-8')
+    return read_record(path)
 
 
 def build(*records, ledgers=LEDGERS, body=lambda r: '', images=lambda r: []):
@@ -42,10 +61,18 @@ class Images(unittest.TestCase):
         self.assertEqual(got['ti'], '(그림)')
 
     def test_unapproved_image_is_held(self):
-        blocks = [{'id': 'b1', 'type': 'image', 'image': {'type': 'file', 'file': {'url': 'https://x/y'}}}]
-        with mock.patch('build_chronicle.children', return_value=blocks), \
-                mock.patch('urllib.request.urlopen', side_effect=AssertionError('받으면 안 된다')):
-            self.assertEqual(read_images('t', record(), ok=set()), [])
+        with tempfile.TemporaryDirectory() as tmp:
+            rec = wiki_record(Path(tmp), 'a', '---\n"원문": "x"\n---\n# a\n\n![p](../첨부/1/p.png)\n', {'첨부/1/p.png': png()})
+            with mock.patch('build_chronicle.save_image', side_effect=AssertionError('실으면 안 된다')):
+                self.assertEqual(read_images(rec, ok=set()), [])
+
+    def test_approved_image_is_saved(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            rec = wiki_record(Path(tmp), 'a', '---\n---\n# a\n\n![p](../첨부/1/p.png)\n', {'첨부/1/p.png': png()})
+            name = image_name(Path(tmp) / '첨부/1/p.png')
+            with mock.patch('build_chronicle.IMG_DIR', Path(tmp) / 'out'):
+                got = read_images(rec, ok={name})
+            self.assertEqual(got[0][0], f'img/dc/{name}')
 
     def test_placeholder_is_dropped_from_text(self):
         got = build(record(text='말\n(그림)'), images=lambda r: [PIC])['entries'][-1]
@@ -57,21 +84,19 @@ class Images(unittest.TestCase):
         got = build(record(blog=SEALED), record(id='p2', blog=PRIVATE), images=images)
         self.assertNotIn('im', got['entries'][-1])
 
-    def test_only_uploaded_image_blocks_are_taken(self):
-        blocks = [
-            {'id': 'b1', 'type': 'image', 'image': {'type': 'file', 'file': {'url': 'https://prod-files-secure/x'}}},
-            {'id': 'b2', 'type': 'image', 'image': {'type': 'external', 'external': {'url': 'https://cdn.discordapp.com/y'}}},
-            {'id': 'b3', 'type': 'file', 'file': {'type': 'file', 'file': {'url': 'https://prod-files-secure/z'}}},
-            {'id': 'b4', 'type': 'paragraph', 'paragraph': {}},
-        ]
-        self.assertEqual(image_urls(blocks), [('b1', 'https://prod-files-secure/x')])
+    def test_only_local_image_files_are_taken(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            body = ('---\n---\n# a\n\n![a](../첨부/1/a.png)\n![b](https://cdn.discordapp.com/b.png)\n'
+                    '![c](../첨부/1/c.pdf)\n![d](../첨부/1/없음.png)\n![e](../첨부/1/%EA%B0%80.png)\n')
+            rec = wiki_record(Path(tmp), 'a', body, {'첨부/1/a.png': png(), '첨부/1/c.pdf': b'x', '첨부/1/가.png': png()})
+            self.assertEqual([p.name for p in image_files(rec)], ['a.png', '가.png'])
 
     def test_saved_as_small_webp(self):
         from PIL import Image
         raw = io.BytesIO()
         Image.new('P', (3000, 1500)).save(raw, 'PNG')
         with tempfile.TemporaryDirectory() as tmp, mock.patch('build_chronicle.IMG_DIR', Path(tmp)):
-            path, w, h = save_image('block-1', raw.getvalue())
+            path, w, h = save_image('abc.webp', raw.getvalue())
             self.assertEqual((w, h), (1000, 500))
             self.assertTrue((Path(tmp) / Path(path).name).exists())
             self.assertTrue(path.startswith('img/dc/') and path.endswith('.webp'))
@@ -92,6 +117,10 @@ class Gate(unittest.TestCase):
         for text in ('컴퓨터 비번 2514', 'id abc\npassword xyz', '결제비밀번호', 'recovery key 12 words'):
             self.assertEqual(len(build(record(blog='', when='2026-11-10T01:00:00.000Z', text=text))['entries']), 1, text)
         self.assertEqual(len(build(record(title='비번 메모', text='x'))['entries']), 1)
+
+    def test_memo_on_password_board_is_left_out(self):
+        got = build(record(text='aws인가'), ledgers={'L': dict(LEDGERS['L'], title='261001 비밀번호')})
+        self.assertEqual(len(got['entries']), 1)
 
     def test_secret_word_in_body_is_caught(self):
         self.assertEqual(len(build(record(text='평범'), body=lambda r: 'API_KEY=1')['entries']), 1)
@@ -189,26 +218,47 @@ class Text(unittest.TestCase):
 
 
 class Read(unittest.TestCase):
-    def test_missing_blog_column_reads_as_private(self):
-        page = {'id': 'p', 'created_time': '2026-10-01T00:00:00.000Z', 'properties': {}}
-        got = read_record(page)
-        self.assertEqual(got['blog'], '')
-        self.assertEqual(got['when'], '2026-10-01T00:00:00.000Z')
+    def test_record_from_wiki_file(self):
+        text = ('---\nnotion_id: 40e4b985221681d4970ed04332061e63\n"쇠판": ["[[261011 판]]", "[[클 (24188b)]]"]\n'
+                '"기록일": "2026-10-10T16:57:00.000+00:00"\n"원문": "통상"\n"sync_status": "synced"\n"블로그": "공개"\n'
+                '"유형": "메모"\n---\n\n# 통상 (55bb8c)\n\n통상\n\n둘째 줄\n')
+        with tempfile.TemporaryDirectory() as tmp:
+            got = wiki_record(Path(tmp), '통상', text)
+        self.assertEqual(got['id'], '40e4b985-2216-81d4-970e-d04332061e63')
+        self.assertEqual((got['title'], got['text'], got['blog'], got['type']), ('통상', '통상', PUBLIC, '메모'))
+        self.assertEqual(got['ledgers'], ['261011 판', '클 (24188b)'])
+        self.assertEqual(got['body'], '통상\n\n둘째 줄')
+        self.assertEqual(to_kst(got['when']), '2026-10-11T01:57')
+
+    def test_new_record_without_notion_uses_discord_id(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            got = wiki_record(Path(tmp), 'x', '---\n"discord_message_id": "155"\n"기록일": "2026-12-23"\n---\n# x\n')
+        self.assertEqual((got['id'], got['blog']), ('discord:155', ''))
+
+    def test_board_name_drops_duplicate_mark(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            (Path(tmp) / '260325 (24188b).md').write_text('---\n"discord_tags": ["메모"]\n---\n# 260325\n', encoding='utf-8')
+            got = read_ledger(Path(tmp) / '260325 (24188b).md')
+        self.assertEqual((got['title'], got['tags'], got['blog']), ('260325', ['메모'], ''))
+
+    def test_date_range_uses_start(self):
+        self.assertEqual(to_kst('2026-08-31 → 2026-09-08'), '2026-08-31T00:00')
+
+    def test_wiki_links_become_text(self):
+        self.assertEqual(clean('참고: [[원문 보관 — 대화]], [[a|보이는 말]]'), '참고: 원문 보관 — 대화, 보이는 말')
 
 
-class Rate(unittest.TestCase):
-    @staticmethod
-    def limited():
-        return urllib.error.HTTPError('u', 429, 'slow', {'Retry-After': '0'}, None)
+class Rebuild(unittest.TestCase):
+    def test_running_twice_gives_same_result(self):
+        once = build(record(), images=lambda r: [PIC])
+        again = merge(snapshot(once), [record()], LEDGERS, lambda r: '', lambda r: [PIC])
+        self.assertEqual(once['entries'], again['entries'])
+        self.assertEqual(once['stats']['imgs'], again['stats']['imgs'])
 
-    def test_waits_out_rate_limit(self):
-        with mock.patch('urllib.request.urlopen', side_effect=[self.limited(), io.BytesIO(json.dumps({'ok': 1}).encode())]):
-            self.assertEqual(request('t', 'GET', '/x'), {'ok': 1})
-
-    def test_gives_up_after_retries(self):
-        with mock.patch('urllib.request.urlopen', side_effect=[self.limited() for _ in range(RETRIES)]):
-            with self.assertRaises(urllib.error.HTTPError):
-                request('t', 'GET', '/x')
+    def test_snapshot_keeps_old_discord_memos(self):
+        data = base()
+        data['entries'].append({'id': 'd', 's': 'dc', 't': '2026-09-20T00:00', 'n': 1})
+        self.assertEqual(len(snapshot(data)['entries']), 2)
 
 
 if __name__ == '__main__':

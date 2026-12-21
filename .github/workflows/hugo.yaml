@@ -116,12 +116,6 @@ jobs:
           pip install --quiet pillow
           python3 tools/build_gallery.py "${{ runner.temp }}/hwapongstuy"
 
-      - name: Add new memos to chronicle
-        env:
-          CHRONICLE_NOTION_TOKEN: ${{ secrets.CHRONICLE_NOTION_TOKEN }}
-        run: |
-          pip install --quiet pillow
-          python3 tools/build_chronicle.py
 
       - name: Add share cards to game pages
         run: |
