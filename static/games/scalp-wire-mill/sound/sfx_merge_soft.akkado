@@ -1,0 +1,8 @@
+// sfx_merge_soft — Soft organic hair merge brush
+bpm = 60
+h = trigger(0.1)
+e = ar(h, 0.004, 0.11)
+sw = (noise(0, 0, 41) |> bp(@, 1800 + e * 1400, 1.6)) * e * 0.42
+ch = sine(320 + e * 240) * ar(h, 0.002, 0.09) * 0.32
+mix = (sw + ch) * 0.58 |> hp(@, 100)
+out(mix, mix)

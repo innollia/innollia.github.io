@@ -1,0 +1,30 @@
+{
+  "bgm": {
+    "main": { "id": "bgm_main", "gain": 0.42 }
+  },
+  "sfx": {
+    "sealBreak":     { "ids": ["sfx_seal_break"],                   "gain": 0.68, "rate": [0.98, 1.04] },
+    "uiClick":       { "ids": ["sfx_ui_click"],                     "gain": 0.50, "rate": [0.97, 1.03] },
+    "reset":         { "ids": ["sfx_reset"],                        "gain": 0.66, "rate": [0.98, 1.02] },
+    "twistTick":     { "ids": ["twist_tick_1", "twist_tick_2"],     "gain": 0.56, "rate": [0.95, 1.06] },
+    "waxBend":       { "ids": ["wax_bend"],                         "gain": 0.68, "rate": [0.94, 1.06] },
+    "waxSnap":       { "ids": ["wax_snap"],                         "gain": 0.82, "rate": [0.96, 1.04] },
+    "waxSmear":      { "ids": ["wax_smear_1", "wax_smear_2"],       "gain": 0.62, "rate": [0.92, 1.08] },
+    "powderScrape":  { "ids": ["powder_scrape_1", "powder_scrape_2"], "gain": 0.66, "rate": [0.93, 1.08] },
+    "powderCrack":   { "ids": ["powder_crack"],                     "gain": 0.78, "rate": [0.95, 1.05] },
+    "panMetalTink":  { "ids": ["pan_metal_tink"],                   "gain": 0.64, "rate": [0.96, 1.06] },
+    "creamPlunge":   { "ids": ["cream_plunge"],                     "gain": 0.76, "rate": [0.95, 1.05] },
+    "creamSquish":   { "ids": ["cream_squish_1", "cream_squish_2"], "gain": 0.66, "rate": [0.91, 1.09] },
+    "soapSlice":     { "ids": ["soap_slice_1", "soap_slice_2"],     "gain": 0.68, "rate": [0.93, 1.08] },
+    "soapGouge":     { "ids": ["soap_gouge"],                       "gain": 0.74, "rate": [0.94, 1.06] },
+    "balmScoop":     { "ids": ["balm_scoop"],                       "gain": 0.74, "rate": [0.95, 1.05] },
+    "ruinedFanfare": { "ids": ["ruined_fanfare"],                   "gain": 0.78, "rate": [0.99, 1.01] },
+    "hingeSnap":     { "ids": ["hinge_snap"],                       "gain": 0.78, "rate": [0.95, 1.05] },
+    "panPop":        { "ids": ["pan_pop"],                          "gain": 0.68, "rate": [0.96, 1.06] },
+    "berrySquish":   { "ids": ["berry_squish"],                     "gain": 0.74, "rate": [0.93, 1.07] },
+    "cakeTopple":    { "ids": ["cake_topple"],                      "gain": 0.84, "rate": [0.95, 1.04] },
+    "soapSplit":     { "ids": ["soap_split"],                       "gain": 0.80, "rate": [0.95, 1.05] },
+    "lidPop":        { "ids": ["lid_pop"],                          "gain": 0.68, "rate": [0.96, 1.06] },
+    "glassClink":    { "ids": ["glass_clink"],                      "gain": 0.72, "rate": [0.96, 1.05] }
+  }
+}

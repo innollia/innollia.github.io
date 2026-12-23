@@ -1,0 +1,22 @@
+[
+  {"id": "bgm_parkour",   "kind": "bgm", "patch": "bgm_parkour.akkado",   "seconds": 28.235, "bpm": 136},
+  {"id": "amb_wind",      "kind": "amb", "patch": "amb_wind.akkado",      "seconds": 6.0,    "bpm": 60},
+  {"id": "zipline_loop",  "kind": "amb", "patch": "zipline_loop.akkado",  "seconds": 2.0,    "bpm": 60},
+  {"id": "hoof_1",        "kind": "sfx", "patch": "hoof_1.akkado",        "seconds": 0.16,   "bpm": 60},
+  {"id": "hoof_2",        "kind": "sfx", "patch": "hoof_2.akkado",        "seconds": 0.16,   "bpm": 60},
+  {"id": "hoof_3",        "kind": "sfx", "patch": "hoof_3.akkado",        "seconds": 0.16,   "bpm": 60},
+  {"id": "wall_step_1",   "kind": "sfx", "patch": "wall_step_1.akkado",   "seconds": 0.16,   "bpm": 60},
+  {"id": "wall_step_2",   "kind": "sfx", "patch": "wall_step_2.akkado",   "seconds": 0.16,   "bpm": 60},
+  {"id": "jump",          "kind": "sfx", "patch": "jump.akkado",          "seconds": 0.28,   "bpm": 60},
+  {"id": "land_soft",     "kind": "sfx", "patch": "land_soft.akkado",     "seconds": 0.25,   "bpm": 60},
+  {"id": "land_heavy",    "kind": "sfx", "patch": "land_heavy.akkado",    "seconds": 0.42,   "bpm": 60},
+  {"id": "vault",         "kind": "sfx", "patch": "vault.akkado",         "seconds": 0.32,   "bpm": 1000},
+  {"id": "slide",         "kind": "sfx", "patch": "slide.akkado",         "seconds": 0.75,   "bpm": 60},
+  {"id": "spring_pad",    "kind": "sfx", "patch": "spring_pad.akkado",    "seconds": 0.45,   "bpm": 60},
+  {"id": "oink_happy_1",  "kind": "sfx", "patch": "oink_happy_1.akkado",  "seconds": 0.34,   "bpm": 750},
+  {"id": "oink_happy_2",  "kind": "sfx", "patch": "oink_happy_2.akkado",  "seconds": 0.34,   "bpm": 1200},
+  {"id": "oink_bonk",     "kind": "sfx", "patch": "oink_bonk.akkado",     "seconds": 0.35,   "bpm": 60},
+  {"id": "carrot_chime",  "kind": "sfx", "patch": "carrot_chime.akkado",  "seconds": 0.38,   "bpm": 1000},
+  {"id": "checkpoint",    "kind": "sfx", "patch": "checkpoint.akkado",    "seconds": 0.55,   "bpm": 800},
+  {"id": "goal_fanfare",  "kind": "sfx", "patch": "goal_fanfare.akkado",  "seconds": 1.6,    "bpm": 600}
+]

@@ -1,0 +1,14 @@
+// checkpoint — transparent Mirror's Edge ascending D-major synth chime (0.55s)
+// bpm = 800 -> 1 step = 0.075s. Notes at 0.00, 0.075, 0.15, 0.225s.
+bpm = 800
+
+arp = n"d5 f#5 a5 d6 ~ ~ ~ ~ ~ ~"
+gl_l = arp |> (tri(@.freq) * 0.38 + sine(@.freq + sine(@.freq * 2) * @.freq * 0.68 * adsr(@.gate, 0.002, 0.055, 0.0, 0.0)) * 0.56 + tri(@.freq * 2) * 0.24) * adsr(@.gate, 0.003, 0.09, 0.32, 0.17) * 0.34 |> hp(@, 220)
+gl_r = arp |> (tri(@.freq * 1.003) * 0.38 + sine(@.freq * 1.003 + sine(@.freq * 2.006) * @.freq * 0.68 * adsr(@.gate, 0.002, 0.055, 0.0, 0.0)) * 0.56 + tri(@.freq * 2.006) * 0.24) * adsr(@.gate, 0.003, 0.09, 0.32, 0.17) * 0.34 |> hp(@, 220)
+
+pad_env = ar(trigger(0.04), 0.04, 0.38)
+pad_l = (sine(587.33) * 0.28 + sine(1174.66) * 0.26 + sine(1760.0) * 0.14) * pad_env * 0.22
+pad_r = (sine(589.10) * 0.28 + sine(1178.20) * 0.26 + sine(1765.3) * 0.14) * pad_env * 0.22
+
+mix = stereo(gl_l + pad_l, gl_r + pad_r) |> freeverb(@, 0.52, 0.42, dry: 1.0, wet: 0.26) |> hp(@, 120)
+out(mix * 0.78)

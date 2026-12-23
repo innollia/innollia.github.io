@@ -1,0 +1,8 @@
+// sfx_clean — Compressed air blowoff nozzle cleaning the anvil.
+bpm = 60
+h = trigger(0.1)
+env = ar(h, 0.02, 0.34)
+air = (noise(0, 0, 281) |> bp(@, 2400 + 1800 * env, 0.9)) * env * 0.70
+hiss = (noise(0, 0, 347) |> hp(@, 4200, 0.8)) * env * 0.35
+mix = (air + hiss) * 0.46 |> hp(@, 120)
+out(mix, mix)

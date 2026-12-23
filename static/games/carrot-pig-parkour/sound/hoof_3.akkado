@@ -1,0 +1,12 @@
+// hoof_3 — slightly deeper concrete trotter tap variation (0.16s)
+bpm = 60
+
+p_env = ar(trigger(0.5), 0.0007, 0.013)
+knock = tri(190 + p_env * 240) * ar(trigger(0.5), 0.0006, 0.025) * 0.17
+clack_l = noise(0, 0, 119) * ar(trigger(0.5), 0.0004, 0.018) * 0.90 |> bp(@, 1520, 0.9) |> hp(@, 440)
+clack_r = noise(0, 0, 503) * ar(trigger(0.5), 0.0004, 0.018) * 0.90 |> bp(@, 1520, 0.9) |> hp(@, 440)
+tick_l = noise(0, 0, 157) * ar(trigger(0.5), 0.0004, 0.009) * 0.64 |> bp(@, 2900, 1.0)
+tick_r = noise(0, 0, 619) * ar(trigger(0.5), 0.0004, 0.009) * 0.64 |> bp(@, 2900, 1.0)
+
+mix = stereo(knock + clack_l + tick_l, knock + clack_r + tick_r) * 0.72 |> delay_ms(@, 6, 0.0, 1.0, 0.34) |> hp(@, 130)
+out(mix)

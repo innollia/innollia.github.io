@@ -1,0 +1,8 @@
+// sfx_upgrade — Ratchet wrench upgrade lock
+bpm = 60
+h = trigger(0.1)
+e1 = ar(h, 0.001, 0.09)
+e2 = ar(h, 0.04, 0.18)
+t1 = sine(520) * e1 * 0.38 + sine(780) * e2 * 0.42 + sine(1040) * e2 * 0.24
+mix = t1 * 0.52 |> hp(@, 100)
+out(mix, mix)

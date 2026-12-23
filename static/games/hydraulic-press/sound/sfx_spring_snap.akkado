@@ -1,0 +1,9 @@
+// sfx_spring_snap — Tempered coil spring violent lateral snap & clang.
+bpm = 60
+h = trigger(0.1)
+pe = ar(h, 0.0005, 0.04)
+whip = sine(320 + pe * 980) * ar(h, 0.0004, 0.12) * 0.55
+clang = (sine(740) * 0.5 + sine(1390) * 0.38 + sine(2310) * 0.22) * ar(h, 0.0008, 0.52) * 0.48
+crack = (noise(0, 0, 241) |> bp(@, 3900, 1.2)) * ar(h, 0.0003, 0.07) * 0.68
+mix = (whip + clang + crack) * 0.42 |> hp(@, 80)
+out(mix, mix)

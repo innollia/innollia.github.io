@@ -1,0 +1,18 @@
+// oink_bonk — cute startled bump/squeak ("뀍!") on wall bonk or fall (0.35s)
+bpm = 60
+
+boop_env = ar(trigger(0.5), 0.001, 0.032)
+boop = sine(95 + boop_env * 145) * ar(trigger(0.5), 0.001, 0.065) * 0.32
+
+bump = ar(trigger(0.5), 0.025, 0.15)
+squeak_f = 240 + bump * 245
+wobble = 0.78 + 0.22 * sine(46)
+squeak_env = ar(trigger(0.5), 0.008, 0.16)
+
+l_src = (saw(squeak_f) * wobble + noise(0, 0, 179) * 0.16) * squeak_env
+r_src = (saw(squeak_f * 1.004) * wobble + noise(0, 0, 613) * 0.16) * squeak_env
+
+l_form = (l_src |> bp(@, 690 + bump * 380, 3.2) * 1.0) + (l_src |> bp(@, 1450 + bump * 450, 3.8) * 0.85)
+r_form = (r_src |> bp(@, 690 + bump * 380, 3.2) * 1.0) + (r_src |> bp(@, 1450 + bump * 450, 3.8) * 0.85)
+
+out(stereo(boop + l_form * 0.42, boop + r_form * 0.42) * 0.62 |> hp(@, 75))

@@ -1,0 +1,9 @@
+// sfx_metal_buckle — Aluminum soda can buckling crinkle & metallic ping.
+bpm = 60
+h = trigger(0.1)
+pe = ar(h, 0.0005, 0.03)
+pop = sine(165 + pe * 340) * ar(h, 0.0005, 0.08) * 0.55
+tin = (sine(960) * 0.45 + sine(1710) * 0.35 + sine(2490) * 0.18) * ar(h, 0.001, 0.24) * 0.42
+crinkle = (noise(0, 0, 89) |> bp(@, 3400, 1.4)) * ar(h, 0.0004, 0.065) * 0.65
+mix = (pop + tin + crinkle) * 0.44 |> hp(@, 70)
+out(mix, mix)

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>유압프레스 시뮬</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="press-stage" role="application" aria-label="유압프레스 시험기">
+    <!-- 상단 공통 바 (불필요한 상자 감싸기 제거, 절제된 3순위 유틸) -->
+    <header id="topbar">
+      <div class="topbar-left">
+        <a href="../" id="btn-hub" class="util-link" aria-label="허브로 돌아가기" title="허브로 돌아가기">
+          <img src="assets/ui/ico_hub.png" alt="" draggable="false" />
+        </a>
+        <span class="util-counter">파괴 <strong id="crushed-count">0</strong>/8</span>
+        <div id="stage-progress" class="stage-progress" aria-label="순차 진행 단계"></div>
+      </div>
+
+      <div class="topbar-right">
+        <button id="btn-clean" class="util-btn" aria-label="모루 잔해 정리" title="잔해 정리 (C)">
+          <img src="assets/ui/ico_clean.png" alt="" draggable="false" />
+        </button>
+        <button id="btn-reset" class="util-btn" aria-label="새 시편" title="새 시편 (R)">
+          <img src="assets/ui/ico_reset.png" alt="" draggable="false" />
+        </button>
+        <button id="btn-sound" class="util-btn" aria-pressed="true" aria-label="음향 전환" title="음향 (M)">
+          <img src="assets/ui/ico_speaker.png" alt="" draggable="false" />
+        </button>
+      </div>
+    </header>
+
+    <!-- 2열 작업 공간 (중앙 무대 ~70% 집중 + 우측 통합 유압 콘솔) -->
+    <main id="workspace">
+      <!-- 중앙: 1순위 유압프레스 시뮬 무대 (~70% 점유) -->
+      <section id="rig-viewport">
+        <canvas id="sim-canvas"></canvas>
+
+        <!-- 천장 철골 아래 왼쪽 여백에 현재 시편명과 물성 표시 -->
+        <div id="hud-spec-float">
+          <strong id="hud-spec-name">1/8 고무 오리</strong>
+          <span id="hud-spec-tag">고탄성 · 공기파열</span>
+        </div>
+
+        <div id="verdict-stamp">
+          <img src="assets/ui/ui_stamp_ring.png" class="stamp-ring-bg" alt="" draggable="false" />
+          <span id="verdict-text"></span>
+        </div>
+
+        <!-- 현재 시편 완파 시에만 활성화되는 순차 진행 버튼 (기존 9-slice 에셋 재활용) -->
+        <button id="btn-next-spec" class="next-spec-btn hidden">다음 시편</button>
+      </section>
+
+      <!-- 우측: 2순위 통합 게이지 + 압축 계측 + 출력 스위치 + 유압 레버 콘솔 -->
+      <aside id="console-panel" class="framed-panel">
+        <div class="gauge-wrap" title="실시간 압력(T) 및 최고 기록(PEAK)">
+          <canvas id="gauge-canvas" width="240" height="240"></canvas>
+          <img src="assets/ui/ui_gauge_frame.png" class="gauge-bezel" alt="" draggable="false" />
+        </div>
+
+        <div class="tele-strip">
+          <span>압축 <strong id="tele-squish">0%</strong></span>
+          <span id="tele-state">대기</span>
+        </div>
+
+        <div class="mode-switch" role="group" aria-label="유압 펌프 출력">
+          <button id="mode-normal" class="mode-btn" data-cap="80">80T</button>
+          <button id="mode-turbo" class="mode-btn turbo active" data-cap="250">250T</button>
+        </div>
+
+        <div class="lever-console">
+          <div id="lever-track" title="위: 올리기 / 중앙: 고정 / 아래: 누르기">
+            <img src="assets/ui/ui_lever_frame.png" class="lever-housing-img" alt="" draggable="false" />
+            <img src="assets/ui/ui_lever_knob.png" id="lever-knob" alt="" draggable="false" />
+          </div>
+
+          <div class="action-btns">
+            <button id="btn-hold-press" class="arcade-btn press-cta">▼ 누르기</button>
+            <button id="btn-hold-retract" class="arcade-btn retract-cta">▲ 올리기</button>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- 시작 화면 (오디오 잠금 해제) -->
+    <div id="start-overlay">
+      <div class="start-plaque">
+        <img src="assets/hub_hero.png" class="start-hero-thumb" alt="" draggable="false" />
+        <h1>유압프레스 시뮬</h1>
+        <button id="btn-start" class="start-cta">▶ 프레스 가동</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="specimens.js"></script>
+  <script src="press3d.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

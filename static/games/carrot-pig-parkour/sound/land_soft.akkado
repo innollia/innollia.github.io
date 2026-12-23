@@ -1,0 +1,10 @@
+// land_soft — light concrete rooftop landing thud + audible concrete scuff (0.25s)
+bpm = 60
+
+p_env = ar(trigger(0.5), 0.001, 0.028)
+thud = sine(78 + p_env * 120) * ar(trigger(0.5), 0.002, 0.085) * 0.24
+
+scuff_l = noise(0, 0, 53) * ar(trigger(0.5), 0.002, 0.075) * 0.95 |> lp(@, 2200, 0.85) |> hp(@, 240)
+scuff_r = noise(0, 0, 487) * ar(trigger(0.5), 0.002, 0.075) * 0.95 |> lp(@, 2200, 0.85) |> hp(@, 240)
+
+out(stereo(thud + scuff_l, thud + scuff_r) * 0.78 |> hp(@, 55))

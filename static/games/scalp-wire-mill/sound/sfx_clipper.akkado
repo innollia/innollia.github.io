@@ -1,0 +1,8 @@
+// sfx_clipper — Electric hair clipper buzz & shear
+bpm = 60
+h = trigger(0.1)
+e = ar(h, 0.008, 0.20)
+buzz = (saw(120) |> bp(@, 680, 1.5)) * e * 0.40
+cut = (noise(0, 0, 131) |> bp(@, 3600, 1.3)) * e * 0.34
+mix = (buzz + cut) * 0.50 |> hp(@, 80)
+out(mix, mix)

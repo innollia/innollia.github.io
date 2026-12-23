@@ -1,0 +1,32 @@
+﻿[IMAGE] Single-page illustration on cream paper, a standalone antique luxury vanity table background, horizontal 16:10.
+[SCENE] An antique luxury vanity table fills the lower half of the frame, viewed from slightly above at a medium distance. A cream marble slab lies over a dark plum and dark brown velvet tablecloth. A softly brown wallpapered wall fills the background behind it. Keep the center and right side of the tabletop open and empty for cosmetics and cake placement; include no cosmetics or cake. Warm light comes from the upper left.
+[RENDERING] Use wobbly dark sepia pen outlines of varied weight around forms, with simplified shapes and only a few fine interior lines.
+Fill each area with one flat muted color, with no gradients, blending, or shading inside areas.
+Use a few short pen-hatching strokes for shadows in no more than two or three places; no shadow washes.
+Keep interior lines on the table only; render the wall and all other areas as outlines and flat fills.
+Preserve bare cream paper in small gaps between forms.
+[EMPTY] Leave the central and right tabletop unobstructed and visually calm; keep the wallpaper a flat muted brown area with no pattern detail.
+[PALETTE] Dark sepia, dark plum, dark brown, cream, muted brown.
+[NEGATIVE]
+No over-rendering: no painted texture on every surface, no object-by-object drawing of foliage, rocks, water, sky or background.
+No hyper-detailed fur, bark, stone, or leaf rendering; a few confident marks stand for each.
+No sky gradients, no cloud detail, no glow around the sun, moon, or lights.
+No glossy digital painting, no airbrushed smooth gradients, no plastic or waxy skin.
+No bloom, lens flare, god rays, or haze unless the subject asks for them.
+No shallow depth of field, bokeh, or photographic blur.
+No 3D render look, no subsurface skin sheen, no CGI lighting.
+No evenly spread detail; detail sits in one or two places only.
+No perfectly symmetrical faces, poses, or compositions.
+No generic fantasy decoration: floating particles, sparkles, magic circles, random runes or glyphs.
+No extra eyes, mouths, faces, limbs, or tentacles; no melted or fused anatomy; hands have the correct number of fingers.
+No characters, animals, or props that the subject did not ask for.
+No text, letters, captions, title, signature, monogram, watermark, logo, frame, or border.
+No oversaturated or neon color unless the style card asks for it.
+No muddy, smeared, or noisy surface texture.
+No gradient, soft shading or blended color inside any area.
+No watercolor bleeding, pooling, granulation or paper texture painted over the image.
+No cross-hatched fills and no engraved or etched look.
+No clean vector line art with uniform line weight; no anime or cel shading.
+No copied figures, scenes or compositions from Arthur Rackham's published plates.
+No sun or moon glow in the sky.
+No half-empty page with the subject pushed into a corner.

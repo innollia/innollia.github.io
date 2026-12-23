@@ -1,0 +1,14 @@
+// powder_scrape_1 — 새 아이섀도우 파우더를 날카로운 칼로 긁어 파내는 사각사각 가루 마찰음 변형 1 (0.24s)
+bpm = 60
+h = trigger(0.2)
+env = ar(h, 0.008, 0.185)
+sw = ar(h, 0.012, 0.15)
+// 건조한 미세 가루 입자가 바스러지는 고주파 그레인 모듈레이션
+gr1 = noise(190, 0, 401) * 0.5 + 0.5
+gr2 = noise(310, 0, 419) * 0.5 + 0.5
+grain = gr1 * gr1 * 0.65 + gr2 * 0.35
+sand = (noise(0, 0, 431) |> bp(@, 3600 + sw * 1400, 1.3)) * grain * env * 0.92
+air_dust = (noise(0, 0, 443) |> hp(@, 5400)) * env * 0.36
+blade = (noise(0, 0, 457) |> bp(@, 2550 + sw * 800, 3.6)) * ar(h, 0.004, 0.13) * 0.28
+mix = (sand + air_dust + blade) * 0.47 |> hp(@, 320)
+out(mix, mix)

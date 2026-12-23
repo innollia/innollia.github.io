@@ -1,0 +1,11 @@
+// hoof_1 — crisp pig trotter "또각" tap on painted white concrete rooftop (0.16s)
+bpm = 60
+
+p_env = ar(trigger(0.5), 0.0006, 0.012)
+knock = tri(215 + p_env * 280) * ar(trigger(0.5), 0.0006, 0.022) * 0.16
+clack_l = noise(0, 0, 31) * ar(trigger(0.5), 0.0004, 0.016) * 0.95 |> bp(@, 1750, 0.9) |> hp(@, 520)
+clack_r = noise(0, 0, 199) * ar(trigger(0.5), 0.0004, 0.016) * 0.95 |> bp(@, 1750, 0.9) |> hp(@, 520)
+tick_l = noise(0, 0, 67) * ar(trigger(0.5), 0.0003, 0.009) * 0.72 |> bp(@, 3300, 1.0)
+tick_r = noise(0, 0, 311) * ar(trigger(0.5), 0.0003, 0.009) * 0.72 |> bp(@, 3300, 1.0)
+
+out(stereo(knock + clack_l + tick_l, knock + clack_r + tick_r) * 0.75 |> hp(@, 140))

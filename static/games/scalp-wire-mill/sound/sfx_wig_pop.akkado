@@ -1,0 +1,8 @@
+// sfx_wig_pop — Heavy metallic wig lift-off resonance
+bpm = 60
+h = trigger(0.1)
+e = ar(h, 0.005, 0.38)
+thump = sine(95 + ar(h, 0.002, 0.08) * 180) * ar(h, 0.002, 0.22) * 0.55
+chd = (sine(440) * 0.30 + sine(660) * 0.25 + sine(880) * 0.20) * e
+mix = (thump + chd) * 0.48 |> hp(@, 50)
+out(mix, mix)

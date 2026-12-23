@@ -1,0 +1,8 @@
+// sfx_die_latch — Heavy steel die chuck latch
+bpm = 60
+h = trigger(0.1)
+e = ar(h, 0.0005, 0.065)
+clunk = (sine(220 + ar(h, 0.0005, 0.015) * 320) * 0.55 + sine(920) * 0.30) * e
+grit = (noise(0, 0, 83) |> bp(@, 2200, 1.8)) * ar(h, 0.0005, 0.028) * 0.40
+mix = (clunk + grit) * 0.50 |> hp(@, 60)
+out(mix, mix)

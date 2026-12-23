@@ -1,0 +1,8 @@
+// sfx_finale — +10 superconductive resonance completion chord
+bpm = 60
+h = trigger(0.1)
+e = ar(h, 0.02, 0.85)
+ch = (sine(293.66) * 0.30 + sine(440.0) * 0.25 + sine(587.33) * 0.25 + sine(739.99) * 0.20 + sine(880.0) * 0.15) * e
+sh = (sine(1174.66) * 0.16 + sine(1760.0) * 0.10) * ar(h, 0.08, 0.70)
+mix = (ch + sh) * 0.45 |> hp(@, 60)
+out(mix, mix)

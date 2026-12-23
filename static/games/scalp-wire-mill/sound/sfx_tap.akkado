@@ -1,0 +1,8 @@
+// sfx_tap — Soft elastic scalp tap
+bpm = 60
+h = trigger(0.1)
+p = ar(h, 0.001, 0.025)
+body = sine(125 + p * 180) * ar(h, 0.001, 0.055) * 0.60
+slap = (noise(0, 0, 17) |> bp(@, 1200, 1.4)) * ar(h, 0.0005, 0.018) * 0.28
+mix = (body + slap) * 0.55 |> hp(@, 55)
+out(mix, mix)

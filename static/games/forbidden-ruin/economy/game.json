@@ -1,0 +1,281 @@
+{
+  "name": "금단의 망가뜨리기: 립스틱 & 새 물건 (tactile-ruin-arcade/02)",
+  "kit_version": "0.1.0",
+  "as_of": "2026-11-27",
+  "root": "..",
+  "doc": "economy/economy.md",
+  "_안내": "화폐·상점이 없는 무언(無言) 촉각 훼손 시뮬레이터. 새 물건 1종을 훼손 임계치(85%)까지 망가뜨려 밀랍 봉인 도장을 찍는 한 판을 1 E로 두고, 즉각 촉각 반응·완파 표현 강도·도구 간 훼손 반경 대비·스테이지 선택 결정성·손가락 침투 예고 창·벽시계 호출 규칙을 검사한다.",
+  "unit": {
+    "E": "새 물건 1종(립스틱·팔레트·케이크·비누·립밤)을 훼손도 85%(RUINED_THRESHOLD) 이상 망가뜨려 밀랍 봉인 도장을 받는 1스테이지 완수 (전체 5 E)",
+    "y_seal": "1 E당 밀랍 봉인 완료 도장 1개 (총 5종)"
+  },
+  "constants": {
+    "STAGE_W": {
+      "source": "js/main.js:5",
+      "value": 960
+    },
+    "RUINED_THRESHOLD": {
+      "source": "js/main.js:7",
+      "value": 0.85
+    },
+    "FINALE_DURATION_S": {
+      "source": "js/main.js:8",
+      "value": 3.2
+    },
+    "STAGE_COUNT": {
+      "source": "js/main.js:452",
+      "regex": "new window\\.(StageLipstick)",
+      "pick": "5"
+    },
+    "LIPSTICK_SNAP_BEND": {
+      "source": "js/stages/stage_lipstick.js:358",
+      "regex": "Math\\.abs\\(this\\.bend\\) >= ([0-9.]+)",
+      "value": 0.31
+    },
+    "LIPSTICK_SNAP_BONUS": {
+      "source": "js/stages/stage_lipstick.js:110",
+      "regex": "this\\.snapped \\? ([0-9.]+)",
+      "value": 0.24
+    },
+    "LIPSTICK_SMEAR_THROTTLE_MS": {
+      "source": "js/stages/stage_lipstick.js:382",
+      "regex": "playThrottled\\('waxSmear', (85)",
+      "value": 85
+    },
+    "PALETTE_SHADE_COUNT": {
+      "source": "js/stages/stage_palette.js:13",
+      "regex": "pattern: '(chevron)'",
+      "pick": "9"
+    },
+    "PALETTE_KNIFE_RADIUS": {
+      "source": "js/stages/stage_palette.js:616",
+      "regex": "_carvePan\\(pan, x, y, ([0-9.]+), 0\\.68, 'knife'\\)",
+      "value": 8.5
+    },
+    "PALETTE_THUMB_RADIUS": {
+      "source": "js/stages/stage_palette.js:610",
+      "regex": "_carvePan\\(pan, x, y, (\\d+), 0\\.58, 'thumb'\\)",
+      "value": 20
+    },
+    "CAKE_RX": {
+      "source": "js/stages/stage_cake.js:18",
+      "name": "RX",
+      "value": 123
+    },
+    "CAKE_FINGER_PLUNGE_RADIUS": {
+      "source": "js/stages/stage_cake.js:542",
+      "regex": "_disruptCream\\(x, y, (\\d+), 0\\.92",
+      "value": 32
+    },
+    "CAKE_FINGER_DRAG_RADIUS": {
+      "source": "js/stages/stage_cake.js:515",
+      "regex": "_disruptCream\\(px, py, (\\d+), 0\\.55",
+      "value": 19
+    },
+    "CAKE_PALM_RADIUS": {
+      "source": "js/stages/stage_cake.js:459",
+      "regex": "_disruptCream\\(x, y, (\\d+), 0\\.82",
+      "value": 58
+    },
+    "CAKE_DIMPLE_DELAY_S": {
+      "source": "js/stages/stage_cake.js:552",
+      "regex": "this\\.dimplePos\\.t >= ([0-9.]+)",
+      "value": 0.065
+    },
+    "SOAP_W": {
+      "source": "js/stages/stage_soap.js:14",
+      "value": 280
+    },
+    "SOAP_CURL_DIST_PX": {
+      "source": "js/stages/stage_soap.js:409",
+      "regex": "if \\(this\\.sliceDist > (\\d+)\\)",
+      "value": 36
+    },
+    "SOAP_SLICE_THROTTLE_MS": {
+      "source": "js/stages/stage_soap.js:483",
+      "regex": "playThrottled\\('soapSlice', (80)",
+      "value": 80
+    },
+    "BALM_FINGER_RADIUS": {
+      "source": "js/stages/stage_lipbalm.js:395",
+      "regex": "this\\.tool === 'finger' \\? (\\d+) : 24",
+      "value": 20
+    },
+    "BALM_SPOON_RADIUS": {
+      "source": "js/stages/stage_lipbalm.js:395",
+      "regex": "this\\.tool === 'finger' \\? 20 : (\\d+)",
+      "value": 24
+    }
+  },
+  "assumptions": {
+    "T_E_s": {
+      "value": 25.0,
+      "note": "새 물건 1종을 85% 훼손도까지 망가뜨리는 평균 플레이 시간 가정(실측 전)"
+    },
+    "stroke_speed_px_s": {
+      "value": 360.0,
+      "note": "마우스 드래그 1스트로크의 평균 포인터 이동 속도 가정(px/s)"
+    },
+    "stroke_len_px": {
+      "value": 210.0,
+      "note": "사물 표면을 가로지르는 주 훼손 드래그 1회의 평균 길이 가정(px)"
+    },
+    "first_touch_s": {
+      "value": 0.8,
+      "note": "오버레이 해제 후 첫 사물 터치·회전·찌르기까지의 평균 시작 시간 가정"
+    },
+    "stage_switch_gap_s": {
+      "value": 1.6,
+      "note": "현재 물건 완파 후 우하단 다음 화살표로 다음 새 물건에 진입해 손을 대는 사이 최대 공백 가정"
+    },
+    "pointer_lift_s": {
+      "value": 0.18,
+      "note": "생크림 표면 눌림(딤플) 직후 손을 떼어 파열을 멈추려 할 때의 최소 반응 시간 가정"
+    }
+  },
+  "currencies": [
+    {
+      "id": "seal",
+      "label": "밀랍 봉인",
+      "yield_E": 1
+    }
+  ],
+  "defs": {
+    "t_r_stroke_s": "stroke_len_px / stroke_speed_px_s",
+    "soap_curl_interval_s": "SOAP_CURL_DIST_PX / stroke_speed_px_s",
+    "cake_palm_area_ratio": "(CAKE_PALM_RADIUS ** 2) / (CAKE_FINGER_DRAG_RADIUS ** 2)",
+    "palette_thumb_area_ratio": "(PALETTE_THUMB_RADIUS ** 2) / (PALETTE_KNIFE_RADIUS ** 2)"
+  },
+  "bands": {},
+  "rows": [
+    {
+      "id": "FR01",
+      "group": "L1 한 입",
+      "label": "주 훼손 스트로크 1회 반응 시간 (긁기·문지르기·깎기)",
+      "check": "band",
+      "unit": "s",
+      "value": "t_r_stroke_s",
+      "band": "L1.t_r",
+      "memo": "210 px 드래그 스트로크 1회에 걸리는 시간(360 px/s 가정 시 0.58 s), 도중 80~110 ms 간격으로 질감 효과음과 입자가 연속 발생"
+    },
+    {
+      "id": "FR02",
+      "group": "L1 한 입",
+      "label": "첫 감각 보상 지연 (봉인 해제 → 첫 손대기)",
+      "check": "band",
+      "unit": "s",
+      "value": "first_touch_s",
+      "band": "L1.first_reward_s",
+      "memo": "시작 즉시 봉인 파열음(sfx_seal_break)과 스파클이 터지고, 곧바로 립스틱 회전·꺾기·문지르기 반응이 1 s 안에 이어진다"
+    },
+    {
+      "id": "FR03",
+      "group": "L1 한 입",
+      "label": "단일 스트로크·파내기 즉각 감각 표현 (S 채널)",
+      "check": "intensity",
+      "effort_E": 0.08,
+      "senses": 2,
+      "trace": true,
+      "memo": "실시간 캔버스 표면 파임·번짐·비누 컬·파우더 가루(시각) + 물성별 2종 교차 효과음(청각) + 화장대 위 영구 얼룩 흔적"
+    },
+    {
+      "id": "FR04",
+      "group": "L2 바퀴",
+      "label": "새 물건 85% 훼손 완수 표현 (밀랍 봉인 달성, 1 E)",
+      "check": "intensity",
+      "effort_E": 1.0,
+      "senses": 2,
+      "trace": true,
+      "memo": "벨 화음(ruined_fanfare) + 분홍 스파클(22개) + 우하단 밀랍 봉인 도장·읽기 전용 진행 도트 인장 및 순차 진행 다음 화살표가 표시된다"
+    },
+    {
+      "id": "FR05",
+      "group": "L2 바퀴",
+      "label": "5종 새 물건 전체 훼손 완수 표현 (5 E)",
+      "check": "intensity",
+      "effort_E": 5.0,
+      "senses": 2,
+      "trace": true,
+      "permanent": true,
+      "cutscene": true,
+      "memo": "앤티크 거울 세피아 균열·화장대 잔해 및 진행 도트 금빛 광채 영구 변화 + 3.2 s 무문자·비차단·건너뛰기 가능한 밀랍 인장 피날레 연출(drawVanityRuinedAftermath + drawFinale)"
+    },
+    {
+      "id": "FR06",
+      "group": "L2 바퀴",
+      "label": "스테이지 전환·도구 교체 시 최대 빈 구간",
+      "check": "band",
+      "unit": "s",
+      "value": "stage_switch_gap_s",
+      "band": "L2.empty_gap_s",
+      "memo": "현재 물건 85% 완파 직후 나타나는 다음 화살표로 즉시 순차 진입해 양(+) 사건 공백이 2 s 안팎에 머문다"
+    },
+    {
+      "id": "FR07",
+      "group": "L3 도구 대비·발견",
+      "label": "케이크 훼손 면적 대비 (손바닥 퍽! / 손가락 긁기)",
+      "check": "contrast",
+      "value": "CAKE_PALM_RADIUS ** 2",
+      "previous": "CAKE_FINGER_DRAG_RADIUS ** 2",
+      "hint": true,
+      "memo": "힌트: 좌하단 손바닥 원형 도구 아이콘(ico_palm)과 손바닥 커서 실루엣이 큼직하게 먼저 바뀌며 강한 화면 흔들림(shake 7)을 동반한다"
+    },
+    {
+      "id": "FR08",
+      "group": "L3 도구 대비·발견",
+      "label": "팔레트 파쇄 면적 대비 (엄지 누르기 / 칼날 긁기)",
+      "check": "contrast",
+      "value": "PALETTE_THUMB_RADIUS ** 2",
+      "previous": "PALETTE_KNIFE_RADIUS ** 2",
+      "hint": true,
+      "memo": "힌트: 좌하단 도구 메달 선택 및 커서 아이콘 전환으로 좁은 긁기 대 넓은 균열 압착을 미리 구분한다"
+    },
+    {
+      "id": "FR09",
+      "group": "L3 도구 대비·발견",
+      "label": "5종 새 물건 순차 돌파 (무작위 가뭄 없음)",
+      "check": "drought",
+      "random": {
+        "kind": "deterministic"
+      },
+      "saved": true,
+      "memo": "립스틱 → 팔레트 → 케이크 → 비누 → 립밤 순으로 85% 완파 시마다 결정적으로 다음 새 물건이 열려 무작위 가뭄이 없다"
+    },
+    {
+      "id": "FR10",
+      "group": "위기와 위협",
+      "label": "생크림 케이크 첫 터치 딤플(눌림) → 크림 파열 예고 창",
+      "check": "crisis",
+      "lead_s": "CAKE_DIMPLE_DELAY_S",
+      "escape_s": "pointer_lift_s",
+      "intent": "STYLE_SPEC.md 1절: 치명적 실패 위협이 아니라 배덕감 있는 즉각 촉각 파열 연출(0.065 s 딤플 프리뷰 뒤 즉시 푹 꺼짐)을 위한 의도적 짧은 지연",
+      "memo": "손가락을 대면 65 ms 동안 표면 타원 눌림선만 보였다가 즉시 크림이 터진다(죽음·손실 없는 순수 촉각 연출)"
+    },
+    {
+      "id": "FR11",
+      "group": "전 층 불변 규칙",
+      "label": "벽시계 시간 호출 검사",
+      "check": "rule",
+      "rule": "N1 벽시계 보상 없음",
+      "grep": {
+        "glob": "js/**/*.js",
+        "pattern": "Date\\.now\\(|new Date\\("
+      },
+      "max": 0,
+      "memo": "일일 접속·현실 시간 타이머 보상이 0건인지 확인"
+    },
+    {
+      "id": "FR12",
+      "group": "전 층 불변 규칙",
+      "label": "오디오 모듈 벽시계 시간 호출 검사",
+      "check": "rule",
+      "rule": "N1 벽시계 보상 없음",
+      "grep": {
+        "glob": "*.js",
+        "pattern": "Date\\.now\\(|new Date\\("
+      },
+      "max": 0,
+      "memo": "루트 오디오 스크립트 포함 벽시계 시각 참조 0건 확인"
+    }
+  ]
+}

@@ -1,0 +1,31 @@
+html, body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: #11100e;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* 960×600 기준 무대를 창에 맞춰 등비율로 키우고 줄인다 (game.js가 --s를 넣는다). */
+#stage {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 960px;
+  height: 600px;
+  transform: translate(-50%, -50%) scale(var(--s, 1));
+  transform-origin: center center;
+}
+
+#view {
+  display: block;
+  width: 960px;
+  height: 600px;
+  cursor: grab;
+}
+
+#view.dragging {
+  cursor: grabbing;
+}

@@ -1,0 +1,8 @@
+// sfx_die_spark — Hard metal resistance spark
+bpm = 60
+h = trigger(0.1)
+e = ar(h, 0.001, 0.12)
+sp = (noise(0, 0, 109) |> hp(@, 4200, 1.2)) * e * 0.50
+ring = (sine(1680) * 0.35 + sine(2730) * 0.28) * ar(h, 0.001, 0.08)
+mix = (sp + ring) * 0.46 |> hp(@, 220)
+out(mix, mix)

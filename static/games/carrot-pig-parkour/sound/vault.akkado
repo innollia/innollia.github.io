@@ -1,0 +1,16 @@
+// vault — crisp front-hoof double tap on railing + light forward air whoosh (0.32s)
+// bpm = 1000 -> 1 step = 0.06s. Two taps at 0.00s and 0.06s, whoosh sweeps 0.04..0.28s.
+bpm = 1000
+
+taps = n"e4 g#4 ~ ~ ~ ~ ~ ~"
+tap_tone = taps |> sine(@.freq + ar(@.gate, 0.001, 0.015) * 210) * adsr(@.gate, 0.001, 0.036, 0.0, 0.0) * 0.34
+tap_l = taps |> noise(0, 0, 71) * adsr(@.gate, 0.0005, 0.022, 0.0, 0.0) * 0.44 |> bp(@, 2450, 1.6) |> hp(@, 550)
+tap_r = taps |> noise(0, 0, 193) * adsr(@.gate, 0.0005, 0.022, 0.0, 0.0) * 0.44 |> bp(@, 2450, 1.6) |> hp(@, 550)
+
+rise = 1.0 - ar(trigger(0.05), 0.001, 0.16)
+whoosh_env = ar(trigger(0.05), 0.045, 0.17)
+cut = 520 + rise * 1700
+air_l = noise(0, 0, 263) * whoosh_env * 0.34 |> bp(@, cut, 1.1) |> hp(@, 200)
+air_r = noise(0, 0, 617) * whoosh_env * 0.34 |> bp(@, cut, 1.1) |> hp(@, 200)
+
+out(stereo(tap_tone + tap_l + air_l, tap_tone + tap_r + air_r) * 0.72 |> hp(@, 75))

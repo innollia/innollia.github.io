@@ -1,0 +1,8 @@
+// sfx_merge_metal — Metallic wire merge ping
+bpm = 60
+h = trigger(0.1)
+e1 = ar(h, 0.001, 0.18)
+e2 = ar(h, 0.001, 0.11)
+m = (sine(880) * 0.45 + sine(1390) * 0.32 + sine(2140) * 0.22) * e1 + (noise(0, 0, 53) |> bp(@, 3400, 1.5)) * e2 * 0.18
+mix = m * 0.46 |> hp(@, 120)
+out(mix, mix)

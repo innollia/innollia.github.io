@@ -1,0 +1,16 @@
+// slide — belly slide across smooth white concrete rooftop + wind rush (0.75s)
+bpm = 60
+
+catch_p = ar(trigger(0.5), 0.003, 0.045)
+catch = sine(66 + catch_p * 74) * ar(trigger(0.5), 0.004, 0.095) * 0.34
+
+slide_env = ar(trigger(0.5), 0.022, 0.60)
+cut = 540 + slide_env * 2100
+fric_l = noise(0, 0, 151) * slide_env * 0.44 |> bp(@, cut, 0.9) |> hp(@, 200)
+fric_r = noise(0, 0, 829) * slide_env * 0.44 |> bp(@, cut, 0.9) |> hp(@, 200)
+
+slick_env = ar(trigger(0.5), 0.015, 0.44)
+slick_l = noise(0, 0, 281) * slick_env * 0.18 |> hp(@, 2600) |> lp(@, 6200, 0.8)
+slick_r = noise(0, 0, 643) * slick_env * 0.18 |> hp(@, 2600) |> lp(@, 6200, 0.8)
+
+out(stereo(catch + fric_l + slick_l, catch + fric_r + slick_r) * 0.88 |> hp(@, 55))

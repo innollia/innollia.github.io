@@ -1,0 +1,11 @@
+{
+  "pickup":      {"ids": ["sfx_pickup"],      "pick": "하나 (개체 집어 올릴 때)",           "gain": 0.65},
+  "hover_mouth": {"ids": ["sfx_hover_mouth"], "pick": "하나 (입 위로 가져갈 때 흡인 반응)", "gain": 0.50},
+  "swallow":     {"ids": ["sfx_swallow"],     "pick": "하나 (삼킴 시작)",                   "gain": 0.80},
+  "molt":        {"ids": ["sfx_molt"],        "pick": "하나 (외피 허물 벗기·β-환원 변태)",  "gain": 0.75},
+  "duplicate":   {"ids": ["sfx_duplicate"],   "pick": "하나 (2갈래 이상 복제 돋아남)",      "gain": 0.78},
+  "vanish":      {"ids": ["sfx_vanish"],      "pick": "하나 (0갈래 소멸·소화)",             "gain": 0.72},
+  "clear":       {"ids": ["sfx_clear"],       "pick": "하나 (목표 실루엣 일치·클리어)",     "gain": 0.85},
+  "reject":      {"ids": ["sfx_reject"],      "pick": "하나 (목표 불일치·뱉어냄)",          "gain": 0.75},
+  "burst":       {"ids": ["sfx_burst"],       "pick": "하나 (48노드 폭주 화면 파열 연출)",  "gain": 0.88}
+}

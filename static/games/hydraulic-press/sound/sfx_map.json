@@ -1,0 +1,63 @@
+{
+  "playClick": {
+    "ids": ["sfx_click"],
+    "gain": 0.55
+  },
+  "playPlace": {
+    "ids": ["sfx_place"],
+    "gain": 0.70
+  },
+  "playSqueezeRubber": {
+    "ids": ["sfx_squeeze_rubber"],
+    "gain": 0.65
+  },
+  "playSquishWet": {
+    "ids": ["sfx_squish_wet"],
+    "gain": 0.65
+  },
+  "playWaxExtrude": {
+    "ids": ["sfx_wax_extrude"],
+    "gain": 0.60
+  },
+  "playMetalBuckle": {
+    "ids": ["sfx_metal_buckle"],
+    "gain": 0.75
+  },
+  "playFizzBurst": {
+    "ids": ["sfx_fizz_burst"],
+    "gain": 0.75
+  },
+  "playCrackStress": {
+    "ids": ["sfx_crack_stress"],
+    "gain": 0.65
+  },
+  "playCrystalPing": {
+    "ids": ["sfx_crystal_ping"],
+    "gain": 0.65
+  },
+  "playShatterHeavy": {
+    "ids": ["sfx_shatter_heavy"],
+    "gain": 0.88
+  },
+  "playSpringBoing": {
+    "ids": ["sfx_spring_boing"],
+    "gain": 0.65
+  },
+  "playSpringSnap": {
+    "ids": ["sfx_spring_snap"],
+    "gain": 0.80
+  },
+  "playClean": {
+    "ids": ["sfx_clean"],
+    "gain": 0.60
+  },
+  "playFinale": {
+    "ids": ["sfx_finale"],
+    "gain": 0.72
+  },
+  "updateHydraulics": {
+    "ids": ["amb_hyd_idle", "amb_hyd_strain"],
+    "loop": true,
+    "gain": 0.42
+  }
+}

@@ -1,0 +1,15 @@
+// jump — energetic athletic leap: elastic kick + upward air whoosh (0.28s)
+bpm = 60
+
+rise = 1.0 - ar(trigger(0.5), 0.001, 0.14)
+kick_env = ar(trigger(0.5), 0.003, 0.095)
+kick = sine(92 + rise * 145) * kick_env * 0.44
+
+whoosh_env = ar(trigger(0.5), 0.018, 0.18)
+whoosh_cut = 440 + rise * 2050
+air_l = noise(0, 0, 41) * whoosh_env * 0.40 |> bp(@, whoosh_cut, 1.1) |> hp(@, 180)
+air_r = noise(0, 0, 89) * whoosh_env * 0.40 |> bp(@, whoosh_cut, 1.1) |> hp(@, 180)
+
+lift = tri(330 + rise * 330) * ar(trigger(0.5), 0.012, 0.13) * 0.11
+
+out(stereo(kick + lift + air_l, kick + lift + air_r) * 0.88 |> hp(@, 55))

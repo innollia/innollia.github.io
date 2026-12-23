@@ -1,0 +1,7 @@
+// amb_hyd_idle — Smooth hydraulic pump motor hum & oil flow (4s loop, mono).
+bpm = 60
+wob = 0.88 + 0.12 * sine(0.5)
+motor = (sine(72) * 0.55 + sine(144) * 0.26 + (saw(72) |> lp(@, 420, 0.8)) * 0.20) * wob
+oil = (noise(0, 0, 31) |> bp(@, 920 + 180 * sine(0.25), 1.4)) * 0.14
+mix = (motor + oil) * 0.32 |> hp(@, 38) |> lp(@, 2400, 0.7) |> hp(@, 35)
+out(mix, mix)

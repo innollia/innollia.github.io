@@ -1,0 +1,7 @@
+// sfx_crystal_ping — Faceted amethyst shard fracture chime.
+bpm = 60
+h = trigger(0.1)
+chime = (sine(1880) * 0.50 + sine(2960) * 0.34 + sine(4410) * 0.20) * ar(h, 0.0004, 0.30) * 0.55
+sparkle = (noise(0, 0, 151) |> bp(@, 5200, 1.8)) * ar(h, 0.0003, 0.05) * 0.40
+mix = (chime + sparkle) * 0.44 |> hp(@, 220)
+out(mix, mix)

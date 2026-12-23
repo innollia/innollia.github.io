@@ -1,0 +1,19 @@
+// oink_happy_2 — playful sniff + bright happy pig grunt ("킁-꿀!") (0.34s)
+// bpm = 1200 -> 1 step = 0.05s. Sniff at 0.00s, happy grunt at step 2 (0.10s).
+bpm = 1200
+
+sniff_env = ar(trigger(0.05), 0.004, 0.045)
+sniff_l = noise(0, 0, 127) * sniff_env * (0.75 + 0.25 * sine(45)) * 0.28 |> bp(@, 1550, 2.5) |> hp(@, 350)
+sniff_r = noise(0, 0, 541) * sniff_env * (0.75 + 0.25 * sine(45)) * 0.28 |> bp(@, 1550, 2.5) |> hp(@, 350)
+
+grunt = n"~ ~ g3 ~ ~ ~ ~ ~ ~ ~"
+flutter = 0.76 + 0.24 * sine(42)
+l_src = grunt |> (saw(@.freq * (0.88 + 0.48 * (1.0 - ar(@.gate, 0.001, 0.10)))) * flutter + noise(0, 0, 233) * 0.15) * adsr(@.gate, 0.009, 0.12, 0.0, 0.0)
+r_src = grunt |> (saw(@.freq * 1.004 * (0.88 + 0.48 * (1.0 - ar(@.gate, 0.001, 0.10)))) * flutter + noise(0, 0, 787) * 0.15) * adsr(@.gate, 0.009, 0.12, 0.0, 0.0)
+
+l_form = (l_src |> bp(@, 620, 3.0) * 1.0) + (l_src |> bp(@, 1420, 3.8) * 0.85)
+r_form = (r_src |> bp(@, 620, 3.0) * 1.0) + (r_src |> bp(@, 1420, 3.8) * 0.85)
+
+oink_l = (sniff_l + l_form * 0.36) |> hp(@, 95)
+oink_r = (sniff_r + r_form * 0.36) |> hp(@, 95)
+out(stereo(oink_l, oink_r))

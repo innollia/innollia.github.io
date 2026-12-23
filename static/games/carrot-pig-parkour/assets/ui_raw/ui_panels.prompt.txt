@@ -1,0 +1,31 @@
+[IMAGE] One complete 2D parkour game UI panel and button sheet with four separate frames in a 2-by-2 grid, transparent-background artwork on a solid medium gray #8a8a8a background, landscape 4:3.
+[SCENE] Four isolated UI frames with generous even spacing, viewed straight on. Upper left: a large white and cream rectangular instruction panel frame with slanted corners, a scarlet runner band across its top, and a clean bright white empty interior. Upper right: a white speed and momentum gauge housing with diagonal cut corners, placed toward the lower right of its cell, a scarlet accent on its right edge, and an empty gauge channel. Lower left: a small sleek white square pill-shaped top-bar button frame with one empty circular progress-dot socket. Lower right: a thick beveled horizontal start and action button frame with a vivid scarlet-to-orange gradient. Each frame has a strong clean black outline. No floor shadow or surrounding scene. Even frontal light.
+[RENDERING] Polished 2D anime-game UI illustration with clear, readable silhouettes.
+Confident dark exterior contours and softer selective internal linework.
+Build each frame from clear large shape blocks before adding minimal internal accents.
+Use a few deliberate warm shade masses and sparing highlights.
+Keep the four frames fully visible and separated by generous open space.
+Simplify interior detail; preserve the empty white panel and gauge channel.
+[EMPTY] Keep the upper-left panel interior bright white and empty, the upper-right gauge channel empty, and the space between all four frames flat medium gray #8a8a8a.
+[PALETTE] Medium gray #8a8a8a, scarlet red, orange, pure white, cream, and black.
+[NEGATIVE]
+No over-rendering: no painted texture on every surface, no object-by-object drawing of foliage, rocks, water, sky or background.
+No hyper-detailed fur, bark, stone, or leaf rendering; a few confident marks stand for each.
+No sky gradients, no cloud detail, no glow around the sun, moon, or lights.
+No glossy digital painting, no airbrushed smooth gradients, no plastic or waxy skin.
+No bloom, lens flare, god rays, or haze unless the subject asks for them.
+No shallow depth of field, bokeh, or photographic blur.
+No 3D render look, no subsurface skin sheen, no CGI lighting.
+No evenly spread detail; detail sits in one or two places only.
+No perfectly symmetrical faces, poses, or compositions.
+No generic fantasy decoration: floating particles, sparkles, magic circles, random runes or glyphs.
+No extra eyes, mouths, faces, limbs, or tentacles; no melted or fused anatomy; hands have the correct number of fingers.
+No characters, animals, or props that the subject did not ask for.
+No text, letters, captions, title, signature, monogram, watermark, logo, frame, or border.
+No oversaturated or neon color unless the style card asks for it.
+No muddy, smeared, or noisy surface texture.
+No pixel art, pixel grid, dithering, retro game filter, or artificial low resolution in the generated source artwork.
+No character redesign, alternate clothes, extra accessories, or inconsistent eye shape.
+No glowing CGI, glossy plastic skin, or excessive gradients.
+No background, ground plane, cast shadow, typography, or weapon trails baked into the sprite.
+No cropped anatomy, missing limbs, extra fingers, or sprite-sheet compositions.

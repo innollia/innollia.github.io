@@ -1,0 +1,10 @@
+// sfx_spring_boing — Tempered steel coil spring elastic recoil twang.
+bpm = 60
+h = trigger(0.1)
+env = ar(h, 0.002, 0.56)
+wob = sine(22) * 48 * env
+f0 = 240 + wob + ar(h, 0.001, 0.18) * 140
+coil = (sine(f0) * 0.65 + sine(f0 * 2.02) * 0.28 + sine(f0 * 3.05) * 0.12) * env
+ping = (noise(0, 0, 193) |> bp(@, 2600, 1.8)) * ar(h, 0.0004, 0.03) * 0.35
+mix = (coil + ping) * 0.46 |> hp(@, 75)
+out(mix, mix)

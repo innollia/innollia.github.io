@@ -1,0 +1,26 @@
+// goal_fanfare — radiant Mirror's Edge electronic Dmaj9 completion fanfare (1.60s)
+// bpm = 600 -> 1 step = 0.10s. 5-note rising motif 0.0..0.4s, radiant chord swell to 1.5s.
+bpm = 600
+
+motif = n"d5 f#5 a5 b5 d6 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~"
+lead_l = motif |> (saw(@.freq) * 0.32 + tri(@.freq) * 0.42 + sine(@.freq + sine(@.freq * 2) * @.freq * 0.40 * adsr(@.gate, 0.002, 0.06, 0.0, 0.0)) * 0.40) * adsr(@.gate, 0.004, 0.12, 0.52, 0.58) * 0.24 |> lp(@, 4800, 0.9) |> hp(@, 240)
+lead_r = motif |> (saw(@.freq * 1.003) * 0.32 + tri(@.freq * 1.003) * 0.42 + sine(@.freq * 1.003 + sine(@.freq * 2.006) * @.freq * 0.40 * adsr(@.gate, 0.002, 0.06, 0.0, 0.0)) * 0.40) * adsr(@.gate, 0.004, 0.12, 0.52, 0.58) * 0.24 |> lp(@, 4800, 0.9) |> hp(@, 240)
+
+// Uplifting Dmaj9 chord swell peaking with the final d6 arrival
+pad_env = ar(trigger(0.02), 0.35, 1.05)
+pad_cut = 850 + pad_env * 3000
+ch_l = (saw(293.66) * 0.28 + saw(440.0) * 0.25 + saw(659.25) * 0.22 + tri(739.99) * 0.35 + sine(1174.66) * 0.24) * pad_env * 0.19 |> lp(@, pad_cut, 0.85) |> hp(@, 160)
+ch_r = (saw(294.40) * 0.28 + saw(441.3) * 0.25 + saw(661.20) * 0.22 + tri(742.20) * 0.35 + sine(1178.20) * 0.24) * pad_env * 0.19 |> lp(@, pad_cut, 0.85) |> hp(@, 160)
+
+// Victory bass root hits on start (0.0s) and peak (0.4s)
+bass = n"d2 ~ ~ ~ d2 ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~ ~"
+bass_l = bass |> (sine(@.freq) * 0.65 + tri(@.freq) * 0.35) * adsr(@.gate, 0.003, 0.42, 0.0, 0.0) * 0.28 |> hp(@, 45)
+bass_r = bass |> (sine(@.freq * 1.002) * 0.65 + tri(@.freq * 1.002) * 0.35) * adsr(@.gate, 0.003, 0.42, 0.0, 0.0) * 0.28 |> hp(@, 45)
+
+// Golden sparkle air
+shine_env = ar(trigger(0.02), 0.28, 0.95)
+sh_l = noise(0, 0, 317) * shine_env * 0.14 |> hp(@, 4500) |> lp(@, 11000, 0.7)
+sh_r = noise(0, 0, 863) * shine_env * 0.14 |> hp(@, 4500) |> lp(@, 11000, 0.7)
+
+mix = stereo(lead_l + ch_l + bass_l + sh_l, lead_r + ch_r + bass_r + sh_r) |> freeverb(@, 0.62, 0.42, dry: 1.0, wet: 0.24) |> hp(@, 42)
+out(mix * 0.96)

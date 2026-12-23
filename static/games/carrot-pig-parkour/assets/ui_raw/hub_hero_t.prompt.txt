@@ -1,0 +1,30 @@
+﻿[IMAGE] Exactly one complete full-body character artwork of a chubby cute pink parkour pig, square 1:1 composition, transparent background.
+[SCENE] A chubby cute pink parkour pig fills about 70% of the canvas height, fully visible with room around all four hooves, leaping forcefully in midair toward a front-right three-quarter view with all four legs extended. It wears a sleek white-and-orange runner harness and orange-white bands around both front ankles. A curved black fishing rod secured to the harness on its back extends forward above the pig's head; one fresh orange carrot dangles from the line directly in front of its snout. The pig chases the carrot with bright enthusiastic eyes and a smiling mouth. Even, soft light from upper left. Transparent background, no scenery or ground shadow.
+[RENDERING] Use bold, confident black exterior outlines with softer selective internal lines.
+[RENDERING] Establish clear large shape blocks before a few simple interior marks.
+[RENDERING] Use crisp cel shading with a few deliberate warm shade shapes and sparing highlights.
+[RENDERING] Keep the face expressive, limbs well spaced, hooves readable, and the full figure visible.
+[RENDERING] Prioritize the face, silhouette, harness, and leaping gesture; simplify other details.
+[EMPTY] Keep the transparent space around the pig, rod, and carrot clear and uncluttered.
+[PALETTE] Pink pig, saturated scarlet red, orange-red, warm yellow, near-black, white, pale cream, warm peach.
+[NEGATIVE]
+No over-rendering: no painted texture on every surface, no object-by-object drawing of foliage, rocks, water, sky or background.
+No hyper-detailed fur, bark, stone, or leaf rendering; a few confident marks stand for each.
+No sky gradients, no cloud detail, no glow around the sun, moon, or lights.
+No glossy digital painting, no airbrushed smooth gradients, no plastic or waxy skin.
+No bloom, lens flare, god rays, or haze unless the subject asks for them.
+No shallow depth of field, bokeh, or photographic blur.
+No 3D render look, no subsurface skin sheen, no CGI lighting.
+No evenly spread detail; detail sits in one or two places only.
+No perfectly symmetrical faces, poses, or compositions.
+No generic fantasy decoration: floating particles, sparkles, magic circles, random runes or glyphs.
+No extra eyes, mouths, faces, limbs, or tentacles; no melted or fused anatomy; hands have the correct number of fingers.
+No characters, animals, or props that the subject did not ask for.
+No text, letters, captions, title, signature, monogram, watermark, logo, frame, or border.
+No oversaturated or neon color unless the style card asks for it.
+No muddy, smeared, or noisy surface texture.
+No pixel art, pixel grid, dithering, retro game filter, or artificial low resolution in the generated source artwork.
+No character redesign, alternate clothes, extra accessories, or inconsistent eye shape.
+No glowing CGI, glossy plastic skin, or excessive gradients.
+No background, ground plane, cast shadow, typography, or weapon trails baked into the sprite.
+No cropped anatomy, missing limbs, extra fingers, or sprite-sheet compositions.

@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>당근 낚싯대: 돼지 파쿠르</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="game-root" data-mode="start">
+    <canvas id="gl-canvas"></canvas>
+    <canvas id="fx-canvas"></canvas>
+
+    <!-- 상단 HUD: 좌상단 글자 없는 순수 유틸 아이콘 3종 + 우상단 통합 주행 계측 바 1개 -->
+    <header class="top-bar">
+      <div class="top-left">
+        <a class="bare-util hud-btn hub-link" href="../" aria-label="허브로 이동" title="허브로 이동">
+          <img class="util-ico" src="assets/ui/icon_hub.png" alt="허브" />
+        </a>
+        <button id="btn-sound" class="bare-util hud-btn" type="button" aria-label="음소거 전환" title="음소거 전환 (M)">
+          <img id="sound-ico-img" class="util-ico" src="assets/ui/icon_sound_on.png" alt="사운드" />
+        </button>
+        <button id="btn-reset" class="bare-util hud-btn" type="button" aria-label="처음부터" title="처음부터 (R)">
+          <img class="util-ico" src="assets/ui/icon_reset.png" alt="리셋" />
+        </button>
+      </div>
+
+      <div class="top-right">
+        <div class="run-hud-bar" id="run-hud">
+          <div class="run-seg">
+            <img class="seg-ico" src="assets/ui/icon_checkpoint.png" alt="" />
+            <div class="cp-dots" id="cp-dots">
+              <span class="cp-dot active"></span>
+              <span class="cp-dot"></span>
+              <span class="cp-dot"></span>
+              <span class="cp-dot"></span>
+              <span class="cp-dot"></span>
+            </div>
+          </div>
+          <span class="run-sep" aria-hidden="true"></span>
+          <div class="run-seg">
+            <img class="seg-ico" src="assets/ui/icon_carrot.png" alt="" />
+            <span class="seg-val" id="carrot-count">0 / 0</span>
+          </div>
+          <span class="run-sep" aria-hidden="true"></span>
+          <div class="run-seg run-seg-time">
+            <span class="seg-val" id="timer-val">00:00.00</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 중앙 러너스 조준점 -->
+    <div id="reticle" aria-hidden="true">
+      <div class="reticle-ring"></div>
+      <div class="reticle-dot"></div>
+    </div>
+
+    <!-- 하단 속도 & 모멘텀 게이지 (전용 게이지 프레임 PNG 일체형) -->
+    <div id="speed-hud" aria-hidden="true">
+      <div class="speed-header">
+        <div class="speed-num"><span id="speed-val">0</span><small>KM/H</small></div>
+      </div>
+      <div class="gauge-bars">
+        <div class="flow-track">
+          <div class="flow-fill" id="flow-fill"></div>
+        </div>
+        <div class="dash-row">
+          <img class="dash-ico" src="assets/ui/icon_dash.png" alt="" />
+          <div class="dash-track">
+            <div class="dash-fill" id="dash-fill"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 포인터 락 재진입 표시 (박스 없는 3순위 텍스트) -->
+    <div id="lock-hint" class="hidden">클릭: 시점 잠금 · M 소리 · R 리셋</div>
+
+    <!-- 시작 화면 (오디오 및 포인터 잠금 해제) -->
+    <div id="start-overlay" class="overlay">
+      <div class="overlay-card start-card">
+        <div class="badge-row">
+          <span class="badge-accent">ROOFTOP 605M</span>
+          <span class="badge-sub">RUNNER'S VISION</span>
+        </div>
+        <div class="title-with-ico">
+          <img class="title-carrot" src="assets/ui/icon_carrot.png" alt="" />
+          <h1 class="game-title">당근 낚싯대: <span>돼지 파쿠르</span></h1>
+        </div>
+        <p class="game-lead">붉은 색은 멈추지 말고 달려 넘을 길이다.</p>
+
+        <div class="controls-grid">
+          <div class="ctrl-item"><kbd>W A S D</kbd><span>질주 · 방향</span></div>
+          <div class="ctrl-item"><kbd>SPACE</kbd><span>점프 · 볼트 · 벽타기</span></div>
+          <div class="ctrl-item"><kbd>CTRL</kbd>/<kbd>C</kbd>/<kbd>우클릭</kbd><span>슬라이드 · 롤</span></div>
+          <div class="ctrl-item"><kbd>SHIFT</kbd> / <kbd>클릭</kbd><span>콧김 돌진</span></div>
+          <div class="ctrl-item"><kbd>마우스</kbd><span>시점 회전</span></div>
+          <div class="ctrl-item"><kbd>R</kbd><span>처음부터</span></div>
+        </div>
+
+        <button id="btn-start" class="img-primary-btn" type="button">
+          <img class="btn-ico" src="assets/ui/icon_dash.png" alt="" />
+          <span>달리기 시작</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 완주 결과 화면 -->
+    <div id="finish-overlay" class="overlay hidden">
+      <div class="overlay-card finish-card">
+        <div class="badge-row">
+          <span class="badge-accent">COURSE CLEAR</span>
+          <span class="badge-sub">GOLDEN CARROT REACHED</span>
+        </div>
+        <div class="rank-seal">
+          <span id="finish-rank">S</span>
+        </div>
+        <h2 class="finish-title">코스 주파 완료</h2>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">완주 기록</span>
+            <strong class="stat-val" id="res-time">00:00.00</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">최고 속도</span>
+            <strong class="stat-val" id="res-maxspeed">0 KM/H</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">수집 당근</span>
+            <strong class="stat-val" id="res-carrots">0 / 0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">추락 횟수</span>
+            <strong class="stat-val" id="res-falls">0회</strong>
+          </div>
+        </div>
+
+        <div class="finish-actions">
+          <button id="btn-replay" class="img-primary-btn" type="button">
+            <img class="btn-ico" src="assets/ui/icon_reset.png" alt="" />
+            <span>다시 달리기</span>
+          </button>
+          <a class="bare-util hub-link-big" href="../">
+            <img class="util-ico" src="assets/ui/icon_hub.png" alt="" />
+            <span class="util-txt">허브로</span>
+          </a>
+        </div>
+      </div>
+    </div>
+
+    <!-- 낙하 복귀 플래시 -->
+    <div id="flash-veil"></div>
+  </div>
+
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>

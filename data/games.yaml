@@ -15,11 +15,6 @@
   title: 100장 — 투명 포켓 바인더
   desc: 학습지 100장을 책상 위 링바인더에 하나씩 끼워 정리한다. 종이에 이름도 적을 수 있다.
   thumb: /games/thumbs/binder.webp
-- slug: speed-tofu
-  title: SPEED 두부 — 미니게임 모음
-  desc: 상자만으로 만든 속도 미니게임 수십 개를 메뉴에서 골라 한다. 아래 폴더에는 폐기작도 들어 있다. 폰 세로 화면용.
-  url: https://innollia.github.io/pai-games/games/speed_tofu/web/
-  thumb: /games/thumbs/speed-tofu.webp
 - slug: off-screen
   title: 화면 밖 경주 Off the Screen!
   desc: 1등이 되면 화면이 앞으로 쏠려 앞의 벽과 구덩이가 안 보인 채 닥친다. 잼 제출작.
@@ -35,16 +30,6 @@
   desc: 작은 행성을 돌며 편지를 배달한다. 잼 제출작.
   url: https://innollia.github.io/pai-games/games/tiny_planet/web/
   thumb: /games/thumbs/tiny-planet.webp
-- slug: blade-path
-  title: 일격의 길
-  desc: 밀어서 칼 방향을 정하고 막고 벤다. 검객이 점점 빨라지고 속임수를 섞는다.
-  url: https://innollia.github.io/pai-games/games/blade_path/web/
-  thumb: /games/thumbs/blade-path.webp
-- slug: one-more-meal
-  title: One More Meal
-  desc: 소매치기와 기다리는 아들, 한 끼 더. 2D 생존 이야기.
-  url: https://innollia.github.io/pai-games/games/robberfather/
-  thumb: /games/thumbs/one-more-meal.webp
 - slug: citadel
   title: CITADEL — 원 위에 쌓는 성
   desc: 둥근 땅 위에 블록을 돌려 쌓아 성을 올린다.
@@ -58,6 +43,73 @@
   title: 잼 프로토 모음
   desc: AI 게임잼에서 만든 시험판 11개(덩굴 다리, 산울타리 미로, 검열 켜고 끄기 등). 메뉴에서 골라 한다.
   thumb: /games/thumbs/jam-proto.webp
+- slug: bounce
+  title: 바운스
+  url: /shop/carts/bounce.html
+  thumb: /games/thumbs/bounce.webp
+- slug: curser2
+  title: 커서 2
+  url: /shop/carts/curser2.html
+  thumb: /games/thumbs/curser2.webp
+- slug: squashy
+  title: 스퀴시
+  url: /shop/carts/squashy.html
+  thumb: /games/thumbs/squashy.webp
+- slug: train
+  title: 트레인
+  url: /shop/carts/train.html
+  thumb: /games/thumbs/train.webp
+- slug: eatkano
+  title: 잇 카노
+  url: /shop/carts/eatkano.html
+  thumb: /games/thumbs/eatkano.webp
+- slug: morse
+  title: 모스 압축
+  url: /morse/
+  thumb: /games/thumbs/morse.webp
+- slug: fairytale
+  title: 동화 생성기
+  url: /fairytale/
+  thumb: /games/thumbs/fairytale.webp
+- slug: sever
+  title: SEVER
+  url: https://innollia.itch.io/sever
+- slug: all-lights
+  title: All Lights
+  url: https://innollia.itch.io/all-lights
+  thumb: /games/thumbs/all-lights.webp
+- slug: bell-rope
+  title: Bell Rope
+  url: https://innollia.itch.io/bell-rope
+  thumb: /games/thumbs/bell-rope.webp
+- slug: scalp-wire-mill
+  title: 정수리 선재 공방
+  thumb: /games/thumbs/scalp-wire-mill.webp
+- slug: hydraulic-press
+  title: 유압프레스 시뮬
+  thumb: /games/thumbs/hydraulic-press.webp
+- slug: forbidden-ruin
+  title: "금단의 망가뜨리기: 립스틱 & 새 물건"
+  thumb: /games/thumbs/forbidden-ruin.webp
+- slug: carrot-pig-parkour
+  title: "당근 낚싯대: 돼지 파쿠르"
+  thumb: /games/thumbs/carrot-pig-parkour.webp
+- slug: swallow
+  title: SWALLOW
+  hidden: true
+  thumb: /games/thumbs/swallow.webp
+- slug: tin-platformer
+  title: 플랫포머
+  thumb: /games/thumbs/tin-platformer.webp
+- slug: quote-vn
+  title: 인용된 사랑
+  thumb: /games/thumbs/quote-vn.webp
+- slug: pixel-arena
+  title: 선이 되기 전에
+  thumb: /games/thumbs/pixel-arena.webp
+- slug: procedural-creature
+  title: 프로시저럴 생물
+  thumb: /games/thumbs/procedural-creature.webp
 - slug: jijeok
   title: 지적 하나 더
   desc: 고어 블랙코미디 미니게임. 도구를 골라 지적을 하나씩 처리한다. 피가 나옵니다.

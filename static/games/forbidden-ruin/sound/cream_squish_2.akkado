@@ -1,0 +1,12 @@
+// cream_squish_2 — 생크림 속을 휘저어 뭉개는 물컹 크림 질척임 변형 2 (0.22s)
+bpm = 60
+h = trigger(0.2)
+sw = ar(h, 0.016, 0.155)
+env = ar(h, 0.012, 0.185)
+bub = noise(76, 0, 701) * 0.5 + 0.5
+bub2 = bub * bub
+goo = (noise(0, 0, 709) |> bp(@, 1180 - sw * 640, 1.65)) * env * 0.72
+froth = (noise(0, 0, 719) |> bp(@, 980 + bub * 720, 2.3)) * bub2 * env * 0.68
+pop = sine(350 - sw * 170) * ar(h, 0.004, 0.090) * 0.34
+mix = (goo + froth + pop) * 0.66 |> hp(@, 75) |> lp(@, 4200, 0.7)
+out(mix, mix)

@@ -1,0 +1,561 @@
+/* =====================================================================
+   유압프레스 시뮬 — Cheap Print Halftone 9-Slice(border-image) UI 스타일
+   9-slice 모서리 비율 보존 및 불필요한 상자 감싸기 금지
+   ===================================================================== */
+
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #121518;
+  font-family: 'Gowun Dodum', 'Pretendard', 'Malgun Gothic', sans-serif;
+  color: #16181c;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.hidden {
+  display: none !important;
+}
+
+#press-stage {
+  position: relative;
+  width: 960px;
+  height: 600px;
+  flex-shrink: 0;
+  background: radial-gradient(circle at 50% 48%, #252b34 0%, #151920 100%);
+  border: 3px solid #141618;
+  box-shadow: 0 28px 90px rgba(0, 0, 0, 0.85);
+  overflow: hidden;
+  transform-origin: center center;
+}
+
+/* ---------------- 3순위 상단 공통 유틸 (단순·절제된 띠, 고대비 아이콘 전용) ---------------- */
+#topbar {
+  position: relative;
+  z-index: 20;
+  height: 40px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: rgba(18, 22, 26, 0.96);
+  border-bottom: 2px solid #0d0f11;
+}
+
+.topbar-left, .topbar-right {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.util-link,
+.util-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 30px;
+  height: 28px;
+  padding: 2px;
+  border: 1.5px solid #141619;
+  border-radius: 3px;
+  background: rgba(246, 236, 208, 0.94);
+  box-shadow: inset 0 -2px 0 rgba(180, 148, 92, 0.45);
+  cursor: pointer;
+  text-decoration: none;
+  transition: transform 0.08s ease, background-color 0.12s ease;
+}
+
+.util-link:hover,
+.util-btn:hover {
+  background: #fef3c7;
+}
+
+.util-link:active,
+.util-btn:active {
+  transform: translateY(1px);
+}
+
+.util-link img,
+.util-btn img {
+  width: 20px;
+  height: 20px;
+  object-fit: contain;
+}
+
+.util-counter {
+  font-size: 12px;
+  font-weight: 800;
+  color: #e2e8f0;
+}
+
+.util-counter strong {
+  color: #fbbf24;
+  font-size: 13.5px;
+}
+
+#press-stage.mastered .util-counter {
+  color: #fde68a;
+  padding: 2px 9px;
+  border: 1.5px solid #f59e0b;
+  border-radius: 3px;
+  background: rgba(180, 83, 9, 0.34);
+}
+
+.util-btn.is-off {
+  position: relative;
+}
+
+.util-btn.is-off img {
+  opacity: 0.45;
+  filter: grayscale(0.95);
+}
+
+.util-btn.is-off::after {
+  content: '';
+  position: absolute;
+  left: 3px;
+  right: 3px;
+  top: 50%;
+  height: 2.5px;
+  background: #dc2626;
+  border-radius: 2px;
+  transform: translateY(-50%) rotate(-36deg);
+  pointer-events: none;
+}
+
+/* 읽기 전용 순차 진행 점 표시 (클릭 불가) */
+.stage-progress {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-left: 4px;
+  pointer-events: none;
+}
+
+.prog-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  border: 1.5px solid #64748b;
+  background: rgba(15, 23, 42, 0.7);
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.prog-dot.current {
+  border-color: #fde68a;
+  background: #f59e0b;
+  transform: scale(1.25);
+}
+
+.prog-dot.done {
+  border-color: #fef3c7;
+  background: #dc2626;
+}
+
+/* ---------------- 메인 2열 작업 공간 (중앙 무대 ~70% 집중 + 우측 유압 콘솔) ---------------- */
+#workspace {
+  position: relative;
+  z-index: 5;
+  height: 560px;
+  display: grid;
+  grid-template-columns: 1fr 188px;
+  gap: 8px;
+  padding: 6px 8px 8px;
+}
+
+/* 2순위 우측 계기판 틀 (9-slice: 깔끔한 리벳 강판 아치·모서리 비율 보존) */
+.framed-panel {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 42px 18px 16px 18px;
+  border-image: url('assets/ui/ui_panel_tray.png') 96 64 46 64 fill stretch;
+  filter: brightness(0.94) saturate(0.92);
+}
+
+/* 우측 콘솔 게이지 하단 통합 계측 줄 */
+.tele-strip {
+  width: 140px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: rgba(16, 18, 22, 0.94);
+  border-radius: 3px;
+  border: 1px solid rgba(254, 243, 199, 0.16);
+  font-size: 11px;
+  font-weight: 800;
+  white-space: nowrap;
+  color: #e2e8f0;
+}
+
+.tele-strip strong {
+  color: #fbbf24;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---------------- 1순위 중앙 프레스 무대 (~70%) ---------------- */
+#rig-viewport {
+  position: relative;
+  overflow: hidden;
+  border: 2px solid #141619;
+  border-radius: 4px;
+  box-shadow: inset 0 0 24px rgba(0, 0, 0, 0.25);
+}
+
+#sim-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: grab;
+}
+
+#sim-canvas:active {
+  cursor: grabbing;
+}
+
+/* 천장 철골 아래 왼쪽 여백에 현재 시편명·물성 표시 (3D 챔버 고대비) */
+#hud-spec-float {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  max-width: 210px;
+  padding: 6px 18px 10px 8px;
+  background: radial-gradient(ellipse at 22% 38%, rgba(12, 16, 22, 0.72) 0%, rgba(12, 16, 22, 0) 76%);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  pointer-events: none;
+  z-index: 4;
+  color: #f1f5f9;
+  word-break: keep-all;
+  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.92), 0 1px 0 rgba(0, 0, 0, 0.95);
+}
+
+#hud-spec-float strong {
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.15;
+  color: #f8fafc;
+}
+
+#hud-spec-float span {
+  font-size: 11.5px;
+  font-weight: 900;
+  line-height: 1.25;
+  color: #cbd5e1;
+}
+
+/* 현재 시편 완파 시 우하단 여백에 뜨는 순차 진행 버튼 (기존 9-slice 에셋 재활용) */
+.next-spec-btn {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 12;
+  min-width: 138px;
+  padding: 6px 14px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 8px 10px;
+  border-image: url('assets/ui/ui_btn_orange.png') 28 46 30 46 fill stretch;
+  background: transparent;
+  color: #14171c;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 900;
+  letter-spacing: 0.3px;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.45));
+  transition: transform 0.08s ease, filter 0.12s ease;
+}
+
+.next-spec-btn:hover {
+  transform: translateY(-1px);
+  filter: drop-shadow(0 6px 12px rgba(0, 0, 0, 0.55)) brightness(1.06);
+}
+
+.next-spec-btn:active {
+  transform: translateY(1px);
+}
+
+/* 파괴 판정 잉크 도장 (우상단 어두운 챔버 여백, 크롬 피스톤 반사광 회피) */
+#verdict-stamp {
+  position: absolute;
+  top: 72px;
+  left: 74%;
+  transform: translateX(-50%) rotate(-5deg) scale(0.85);
+  z-index: 8;
+  pointer-events: none;
+  width: 146px;
+  height: 76px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(16, 20, 26, 0.82);
+  border-radius: 3px;
+  opacity: 0;
+  transition: opacity 0.16s ease, transform 0.18s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+
+#verdict-stamp.visible {
+  opacity: 1;
+  transform: translateX(-50%) rotate(-5deg) scale(1);
+}
+
+.stamp-ring-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+
+#verdict-text {
+  position: relative;
+  z-index: 2;
+  max-width: 122px;
+  text-align: center;
+  font-size: 15px;
+  font-weight: 900;
+  line-height: 1.12;
+  color: #f87171;
+  letter-spacing: 0.6px;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+#verdict-stamp.elastic #verdict-text {
+  color: #38bdf8;
+}
+
+/* ---------------- 2순위 우측 유압 콘솔 ---------------- */
+#console-panel {
+  padding: 0 2px 2px;
+  gap: 6px;
+  align-items: center;
+}
+
+/* 게이지 원형 틀 안에 바늘 + 디지털 톤수 + 최고압력을 한 덩어리로 통합 */
+.gauge-wrap {
+  position: relative;
+  width: 124px;
+  height: 124px;
+  margin-top: -6px;
+  flex-shrink: 0;
+}
+
+#gauge-canvas {
+  position: absolute;
+  inset: 9px;
+  width: 106px;
+  height: 106px;
+}
+
+.gauge-bezel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.mode-switch {
+  width: 140px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.mode-btn {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 6px 7px;
+  border-image: url('assets/ui/ui_slot_frame.png') 20 20 20 20 fill stretch;
+  background: transparent;
+  padding: 2px 0;
+  color: #e2e8f0;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  cursor: pointer;
+  filter: brightness(1.0);
+}
+
+.mode-btn.active {
+  border-image: url('assets/ui/ui_btn_orange.png') 28 46 30 46 fill stretch;
+  color: #14171c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+  filter: brightness(1.04);
+}
+
+.lever-console {
+  width: 140px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+#lever-track {
+  position: relative;
+  width: 120px;
+  height: 124px;
+  margin: auto 0;
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.lever-housing-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+#lever-knob {
+  position: absolute;
+  left: 50%;
+  top: 34%;
+  width: 42px;
+  height: 46px;
+  transform: translate(-50%, -50%);
+  object-fit: contain;
+  pointer-events: none;
+  filter: drop-shadow(0 4px 6px rgba(0, 0, 0, 0.65));
+}
+
+.action-btns {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+}
+
+.arcade-btn {
+  border-style: solid;
+  border-color: transparent;
+  border-width: 6px 5px;
+  background: transparent;
+  height: 36px;
+  padding: 0 2px;
+  white-space: nowrap;
+  font-family: inherit;
+  font-size: 11.5px;
+  font-weight: 900;
+  cursor: pointer;
+  touch-action: none;
+  color: #e2e8f0;
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.85);
+  transition: transform 0.06s ease, filter 0.1s ease;
+}
+
+.press-cta {
+  border-image: url('assets/ui/ui_btn_orange.png') 28 46 30 46 fill stretch;
+  color: #14171c;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.retract-cta {
+  border-image: url('assets/ui/ui_slot_frame.png') 20 20 20 20 fill stretch;
+}
+
+.arcade-btn:active, .arcade-btn.pressed {
+  transform: translateY(1px);
+  filter: brightness(1.1);
+}
+
+/* ---------------- 시작 화면 ---------------- */
+#start-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 50;
+  background: rgba(12, 14, 16, 0.84);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: opacity 0.25s ease;
+}
+
+#start-overlay.fade-out {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.start-plaque {
+  width: 440px;
+  padding: 12px 20px 16px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 24px 26px;
+  border-image: url('assets/ui/ui_plaque.png') 56 58 56 58 fill stretch;
+  text-align: center;
+  color: #16181c;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.8));
+}
+
+.start-hero-thumb {
+  width: 146px;
+  height: 146px;
+  object-fit: contain;
+  margin: -4px auto 10px;
+  display: block;
+}
+
+.start-plaque h1 {
+  display: block;
+  width: fit-content;
+  margin: 0 auto 14px;
+  padding: 2px 12px;
+  border: none;
+  background: transparent;
+  font-size: 30px;
+  font-weight: 900;
+  letter-spacing: 0.6px;
+  color: #f8fafc;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, 0.92), 0 1px 0 #0f172a;
+}
+
+.start-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 210px;
+  padding: 6px 26px;
+  border-style: solid;
+  border-color: transparent;
+  border-width: 10px 12px;
+  border-image: url('assets/ui/ui_btn_orange.png') 28 46 30 46 fill stretch;
+  background: transparent;
+  color: #14171c;
+  font-family: inherit;
+  font-size: 16px;
+  font-weight: 900;
+  text-shadow: 0 1px 0 rgba(255, 255, 255, 0.35);
+  cursor: pointer;
+  transition: transform 0.1s ease, filter 0.12s ease;
+}
+
+.start-cta:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.06);
+}

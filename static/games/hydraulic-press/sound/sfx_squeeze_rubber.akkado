@@ -1,0 +1,10 @@
+// sfx_squeeze_rubber — Rubber duck pneumatic squeak & reed honk.
+bpm = 60
+h = trigger(0.1)
+pe = ar(h, 0.015, 0.16)
+env = ar(h, 0.006, 0.28)
+f0 = 540 + pe * 320
+reed = (saw(f0) |> bp(@, 1350 + pe * 450, 1.8)) * 0.55 + sine(f0 * 1.5) * 0.25
+air = (noise(0, 0, 41) |> bp(@, 2100, 1.3)) * ar(h, 0.004, 0.14) * 0.22
+mix = (reed + air) * env * 0.48 |> hp(@, 120)
+out(mix, mix)

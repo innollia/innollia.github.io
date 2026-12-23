@@ -1,0 +1,19 @@
+[
+  {"id": "bgm_workshop",       "kind": "bgm", "patch": "bgm_workshop.akkado",       "seconds": 24,   "bpm": 80},
+  {"id": "amb_hyd_idle",       "kind": "amb", "patch": "amb_hyd_idle.akkado",       "seconds": 4,    "bpm": 60},
+  {"id": "amb_hyd_strain",     "kind": "amb", "patch": "amb_hyd_strain.akkado",     "seconds": 4,    "bpm": 60},
+  {"id": "sfx_click",          "kind": "sfx", "patch": "sfx_click.akkado",          "seconds": 0.12, "bpm": 60},
+  {"id": "sfx_place",          "kind": "sfx", "patch": "sfx_place.akkado",          "seconds": 0.28, "bpm": 60},
+  {"id": "sfx_squeeze_rubber", "kind": "sfx", "patch": "sfx_squeeze_rubber.akkado", "seconds": 0.38, "bpm": 60},
+  {"id": "sfx_squish_wet",     "kind": "sfx", "patch": "sfx_squish_wet.akkado",     "seconds": 0.32, "bpm": 60},
+  {"id": "sfx_wax_extrude",    "kind": "sfx", "patch": "sfx_wax_extrude.akkado",    "seconds": 0.42, "bpm": 60},
+  {"id": "sfx_metal_buckle",   "kind": "sfx", "patch": "sfx_metal_buckle.akkado",   "seconds": 0.42, "bpm": 60},
+  {"id": "sfx_fizz_burst",     "kind": "sfx", "patch": "sfx_fizz_burst.akkado",     "seconds": 0.70, "bpm": 60},
+  {"id": "sfx_crack_stress",   "kind": "sfx", "patch": "sfx_crack_stress.akkado",   "seconds": 0.24, "bpm": 60},
+  {"id": "sfx_crystal_ping",   "kind": "sfx", "patch": "sfx_crystal_ping.akkado",   "seconds": 0.38, "bpm": 60},
+  {"id": "sfx_shatter_heavy",  "kind": "sfx", "patch": "sfx_shatter_heavy.akkado",  "seconds": 1.30, "bpm": 60},
+  {"id": "sfx_spring_boing",   "kind": "sfx", "patch": "sfx_spring_boing.akkado",   "seconds": 0.65, "bpm": 60},
+  {"id": "sfx_spring_snap",    "kind": "sfx", "patch": "sfx_spring_snap.akkado",    "seconds": 0.65, "bpm": 60},
+  {"id": "sfx_clean",          "kind": "sfx", "patch": "sfx_clean.akkado",          "seconds": 0.42, "bpm": 60},
+  {"id": "sfx_finale",         "kind": "sfx", "patch": "sfx_finale.akkado",         "seconds": 3.20, "bpm": 80}
+]

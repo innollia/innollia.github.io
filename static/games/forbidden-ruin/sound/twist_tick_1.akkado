@@ -1,0 +1,9 @@
+// twist_tick_1 — 립스틱 밑동 돌릴 때 걸리는 라쳇 딸깍음 변형 1 (0.08s)
+bpm = 60
+h = trigger(0.2)
+pe = ar(h, 0.0002, 0.010)
+latch_t = sine(880 + pe * 560) * ar(h, 0.0003, 0.024) * 0.56
+ring = (sine(2180) * 0.40 + sine(3450) * 0.18) * ar(h, 0.0002, 0.020) * 0.34
+ratchet = (noise(0, 0, 43) |> bp(@, 3300, 1.7)) * ar(h, 0.0002, 0.007) * 0.52
+mix = (latch_t + ring + ratchet) * 0.40 |> hp(@, 240)
+out(mix, mix)

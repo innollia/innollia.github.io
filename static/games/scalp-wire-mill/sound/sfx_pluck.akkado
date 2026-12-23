@@ -1,0 +1,8 @@
+// sfx_pluck — Hair root plucked out with tension snap
+bpm = 60
+h = trigger(0.1)
+e = ar(h, 0.0008, 0.085)
+pop = sine(190 + ar(h, 0.0005, 0.025) * 680) * e * 0.60
+sn = (noise(0, 0, 71) |> hp(@, 2600, 1.0)) * ar(h, 0.0005, 0.022) * 0.35
+mix = (pop + sn) * 0.52 |> hp(@, 70)
+out(mix, mix)

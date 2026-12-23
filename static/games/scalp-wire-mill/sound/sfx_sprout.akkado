@@ -1,0 +1,7 @@
+// sfx_sprout — Hair follicle sprout pop
+bpm = 60
+h = trigger(0.1)
+env = ar(h, 0.001, 0.075)
+tone = sine(260 + (1.0 - env) * 420) * env * 0.52
+mix = tone |> hp(@, 90)
+out(mix, mix)

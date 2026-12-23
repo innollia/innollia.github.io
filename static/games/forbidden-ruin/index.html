@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>금단의 망가뜨리기: 립스틱 &amp; 새 물건</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage" class="is-start" aria-label="금단의 망가뜨리기">
+      <canvas id="game-canvas" width="960" height="600"></canvas>
+      <canvas id="fx-canvas" width="960" height="600"></canvas>
+
+      <!-- 좌상단 절제된 무문자 유틸 아이콘 3개 (허브 · 음소거 · 리셋) -->
+      <div id="util-corner">
+        <a href="../" id="btn-hub" class="coin-btn" aria-label="허브로 돌아가기">
+          <img src="assets/ui/ico_home.png" class="coin-icon" alt="" />
+        </a>
+        <button id="btn-sound" class="coin-btn" type="button" aria-label="음소거" aria-pressed="false">
+          <img id="sound-icon-img" src="assets/ui/ico_sound_on.png" class="coin-icon" alt="" />
+        </button>
+        <button id="btn-reset" class="coin-btn" type="button" aria-label="초기화">
+          <img src="assets/ui/ico_reset.png" class="coin-icon" alt="" />
+        </button>
+      </div>
+
+      <!-- 좌하단 도구 아이콘 (복수 도구가 필요한 스테이지에서만 표시, 글자 없음) -->
+      <div id="tool-bar" role="toolbar" aria-label="도구"></div>
+
+      <!-- 우하단 미니멀 진행 도트 + 원형 진행 링 + 다음 물건 화살표 (읽기 전용 진척·순차 돌파) -->
+      <div id="ruin-corner">
+        <div id="stage-dots" class="stage-dots" aria-hidden="true"></div>
+        <div id="ruin-ring-wrap" aria-label="훼손 진행도">
+          <canvas id="ruin-ring" width="48" height="48"></canvas>
+          <img id="ruin-seal-stamp" src="assets/ui/seal_filled.png" class="ruin-seal hidden" alt="" />
+        </div>
+        <button id="btn-next-stage" class="coin-btn coin-next hidden" type="button" aria-label="다음 새 물건">
+          <img src="assets/ui/ico_next.png" class="coin-icon" alt="" />
+        </button>
+      </div>
+
+      <!-- 시작 화면 (오디오 잠금 해제 & 새것 봉인) -->
+      <div id="start-overlay" role="dialog" aria-modal="true" aria-labelledby="start-title">
+        <div class="start-panel">
+          <img src="assets/ui/panel_start.png" class="start-panel-bg" alt="" />
+          <div class="start-card-body">
+            <h1 id="start-title" class="start-title">금단의 망가뜨리기</h1>
+            <button id="btn-start" class="wax-start-btn" type="button" aria-label="봉인 뜯고 시작">
+              <img src="assets/ui/seal_filled.png" class="wax-seal-img" alt="" />
+              <span class="wax-start-label">봉인 뜯기</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="audio.js"></script>
+  <script src="js/utils.js"></script>
+  <script src="js/fx.js"></script>
+  <script src="js/stages/stage_lipstick.js"></script>
+  <script src="js/stages/stage_palette.js"></script>
+  <script src="js/stages/stage_cake.js"></script>
+  <script src="js/stages/stage_soap.js"></script>
+  <script src="js/stages/stage_lipbalm.js"></script>
+  <script src="js/main.js"></script>
+</body>
+</html>

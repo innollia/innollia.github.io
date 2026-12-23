@@ -1,0 +1,12 @@
+// hoof_2 — lighter cloven hoof double-click variation on white concrete (0.16s)
+bpm = 60
+
+p_env = ar(trigger(0.5), 0.0006, 0.011)
+knock = tri(245 + p_env * 300) * ar(trigger(0.5), 0.0006, 0.019) * 0.15
+clack_l = noise(0, 0, 73) * ar(trigger(0.5), 0.0004, 0.014) * 0.92 |> bp(@, 2150, 0.95) |> hp(@, 580)
+clack_r = noise(0, 0, 271) * ar(trigger(0.5), 0.0004, 0.014) * 0.92 |> bp(@, 2150, 0.95) |> hp(@, 580)
+tick_l = noise(0, 0, 109) * ar(trigger(0.5), 0.0003, 0.008) * 0.68 |> bp(@, 3750, 1.0)
+tick_r = noise(0, 0, 409) * ar(trigger(0.5), 0.0003, 0.008) * 0.68 |> bp(@, 3750, 1.0)
+
+mix = stereo(knock + clack_l + tick_l, knock + clack_r + tick_r) * 0.72 |> delay_ms(@, 8, 0.0, 1.0, 0.42) |> hp(@, 150)
+out(mix)

@@ -1,0 +1,67 @@
+// bgm_parkour — Mirror's Edge inspired crystalline electronic parkour loop
+// 136 BPM, 4/4, 16 bars = 64 beats = 28.235 s (bars 1-8 Section A + bars 9-16 Section B)
+// Key: D major (Gmaj7 - A6 - Bm7 - Dmaj7/F#m7/Em9)
+// Drums use trigger()+delay() so zero spurious retriggers at loop wrap.
+// LFOs use 0.035417 Hz (1 cycle / 28.235s) so filter & 16th hat arcs return cleanly to start.
+bpm = 136
+
+// 1. Drums: tight punchy kick (4/4), crisp snare/clap on 2 & 4, offbeat 8th + swelling 16th hats
+kick_pitch = 114 - 66 * ar(trigger(1), 0.003, 0.042)
+kick_env = ar(trigger(1), 0.004, 0.145)
+kick = sine(kick_pitch) * kick_env * 0.28 |> lp(@, 1600, 0.7) |> hp(@, 38)
+
+// Snare/clap on beats 2 & 4 (trigger(0.5) fires on 1 & 3, delayed by 1 beat = spb)
+sn_trig = delay(ar(trigger(0.5), 0.001, 0.095), spb, 0.0, 0.0, 1.0)
+sn_snap_env = delay(ar(trigger(0.5), 0.0008, 0.048), spb, 0.0, 0.0, 1.0)
+sn_body = (sine(198) * 0.55 + tri(235) * 0.45) * sn_trig * 0.28
+sn_noise_l = noise(0, 0, 313) * sn_trig * 0.45 |> bp(@, 2400, 0.8) |> hp(@, 480)
+sn_noise_r = noise(0, 0, 751) * sn_trig * 0.45 |> bp(@, 2400, 0.8) |> hp(@, 480)
+sn_snap_l = noise(0, 0, 409) * sn_snap_env * 0.36 |> hp(@, 3800) |> lp(@, 11500, 0.7)
+sn_snap_r = noise(0, 0, 823) * sn_snap_env * 0.36 |> hp(@, 3800) |> lp(@, 11500, 0.7)
+
+// Crisp offbeat 8th hats (0.5 beat delay -> never fires on beat 1 downbeat t=0)
+hat_off_env = delay(ar(trigger(1), 0.001, 0.052), spb * 0.5, 0.0, 0.0, 1.0)
+// Swelling 16th shaker hats (0 at t=0, peaks at t=14.1s, 0 at t=28.235s)
+shaker_arc = 0.5 - 0.5 * sine(0.035417, 0.25)
+hat_16_env = (delay(ar(trigger(1), 0.001, 0.032), spb * 0.25, 0.0, 0.0, 1.0) + delay(ar(trigger(1), 0.001, 0.032), spb * 0.75, 0.0, 0.0, 1.0)) * shaker_arc
+
+hat_l = (noise(0, 0, 107) * hat_off_env * 0.38 + noise(0, 0, 251) * hat_16_env * 0.24) |> hp(@, 4600) |> lp(@, 13000, 0.7)
+hat_r = (noise(0, 0, 919) * hat_off_env * 0.38 + noise(0, 0, 631) * hat_16_env * 0.24) |> hp(@, 4600) |> lp(@, 13000, 0.7)
+
+// 2. Driving syncopated octave bass (16 bars = 64 beats)
+bass_pat = n"[g1 ~ g2 ~]!3 [g1 ~ g2 g1] [a1 ~ a2 ~]!3 [a1 ~ a2 a1] [b1 ~ b2 ~]!3 [b1 ~ b2 b1] [d2 ~ d3 ~]!3 [d2 ~ c#2 a1] [g1 ~ g2 ~]!3 [g1 ~ g2 g1] [a1 ~ a2 ~]!3 [a1 ~ a2 a1] [b1 ~ b2 ~]!3 [b1 ~ b2 b1] [f#1 ~ f#2 ~]!3 [f#1 ~ g1 a1] [g1 ~ g2 ~]!3 [g1 ~ g2 g1] [a1 ~ a2 ~]!3 [a1 ~ a2 a1] [b1 ~ b2 ~]!3 [b1 ~ b2 b1] [d2 ~ d3 ~]!3 [d2 ~ a1 f#1] [e1 ~ e2 ~]!3 [e1 ~ f#1 g1] [g1 ~ g2 ~]!3 [g1 ~ g2 a1] [a1 ~ a2 ~]!4 [a1 ~ a2 ~]!3 [a1 ~ g1 f#1]"
+bass_l = bass_pat |> (tri(@.freq) * 0.55 + saw(@.freq) * 0.48) * adsr(@.gate, 0.004, 0.13, 0.48, 0.05) * 0.20 |> lp(@, 880, 1.0) |> hp(@, 44)
+bass_r = bass_pat |> (tri(@.freq * 1.0025) * 0.55 + saw(@.freq * 1.0025) * 0.48) * adsr(@.gate, 0.004, 0.13, 0.48, 0.05) * 0.20 |> lp(@, 880, 1.0) |> hp(@, 44)
+
+// 3. Crystalline glass synth arpeggio (sidechain-style 16th rest on beat 1 of each bar)
+arp_pat = n"[~ b4 d5 f#5] [d5 b4 g4 d5] [b4 d5 f#5 a5] [f#5 d5 b4 f#4] [~ c#5 e5 f#5] [e5 c#5 a4 e5] [c#5 e5 f#5 a5] [f#5 e5 c#5 a4] [~ d5 f#5 a5] [f#5 d5 b4 f#5] [d5 f#5 a5 b5] [a5 f#5 d5 b4] [~ f#5 a5 c#6] [a5 f#5 d5 a5] [f#5 a5 c#6 d6] [a5 f#5 d5 a4] [~ b4 d5 f#5] [d5 b4 g4 d5] [b4 d5 f#5 a5] [f#5 d5 b4 f#4] [~ c#5 e5 f#5] [e5 c#5 a4 e5] [c#5 e5 f#5 a5] [f#5 e5 c#5 a4] [~ d5 f#5 a5] [f#5 d5 b4 f#5] [d5 f#5 a5 b5] [a5 f#5 d5 b4] [~ a4 c#5 e5] [c#5 a4 f#4 c#5] [a4 c#5 e5 f#5] [e5 c#5 a4 e4] [~ b4 d5 f#5] [d5 b4 g4 d5] [b4 d5 f#5 a5] [f#5 d5 b4 f#4] [~ c#5 e5 f#5] [e5 c#5 a4 e5] [c#5 e5 b5 a5] [f#5 e5 c#5 a4] [~ d5 f#5 a5] [f#5 d5 b4 f#5] [d5 f#5 a5 c#6] [b5 f#5 d5 b4] [~ f#5 a5 c#6] [a5 f#5 d5 a5] [f#5 a5 c#6 e6] [d6 a5 f#5 d5] [~ g4 b4 d5] [b4 g4 e4 b4] [g4 b4 d5 f#5] [d5 b4 g4 e4] [~ b4 d5 f#5] [d5 b4 g4 d5] [b4 d5 f#5 a5] [f#5 d5 b4 d5] [~ c#5 e5 f#5] [e5 c#5 a4 e5] [c#5 e5 f#5 a5] [e5 c#5 a4 e4] [~ c#5 e5 b5] [a5 e5 c#5 a4] [e5 a5 c#6 e6] [c#6 a5 e5 c#5]"
+
+arp_sweep = (0.5 - 0.5 * sine(0.035417, 0.25)) * 3600 + 2800
+arp_l = arp_pat |> (saw(@.freq) * 0.36 + tri(@.freq) * 0.38 + sine(@.freq + sine(@.freq * 2) * @.freq * 0.72 * adsr(@.gate, 0.001, 0.055, 0.0, 0.0)) * 0.45) * adsr(@.gate, 0.004, 0.11, 0.20, 0.10) * 0.32 |> lp(@, arp_sweep, 1.0) |> hp(@, 220)
+arp_r = arp_pat |> (saw(@.freq * 1.003) * 0.36 + tri(@.freq * 1.003) * 0.38 + sine(@.freq * 1.003 + sine(@.freq * 2.006) * @.freq * 0.72 * adsr(@.gate, 0.001, 0.055, 0.0, 0.0)) * 0.45) * adsr(@.gate, 0.004, 0.11, 0.20, 0.10) * 0.32 |> lp(@, arp_sweep, 1.0) |> hp(@, 220)
+
+// 4. Polyphonic transparent warm pad
+pad_chords = c"Gmaj7 A6 Bm7 Dmaj7 Gmaj7 A6 Bm7 F#m7 Gmaj7 Aadd9 Bm9 Dmaj9 Em9 Gmaj7 A6 Aadd9".slow(4)
+fn pad_voice({freq, gate, vel}) -> {
+    env = adsr(gate, 0.18, 0.35, 0.65, 0.45)
+    l = saw(freq * 0.998) * env * vel * 0.082 |> lp(@, 2600, 0.8) |> hp(@, 145)
+    r = saw(freq * 1.002) * env * vel * 0.082 |> lp(@, 2600, 0.8) |> hp(@, 145)
+    stereo(l, r)
+}
+pad = pad_chords |> poly(@, pad_voice, 12, release: 0.45)
+
+// 5. Soaring Section B Motif Lead (bars 1-8 silent, bars 9-16 soaring D major motif)
+lead_pat = n"~!32 d6 ~ b5 a5 f#5 ~ a5 b5 d6 ~ e6 d6 b5 ~ a5 ~ b5 ~ d6 e6 f#6 ~ d6 a5 b5 ~ a5 f#5 e5 ~ f#5 a5"
+lead_l = lead_pat |> (tri(@.freq) * 0.44 + saw(@.freq) * 0.42 + sine(@.freq + sine(@.freq * 2) * @.freq * 0.30) * 0.26) * adsr(@.gate, 0.012, 0.16, 0.55, 0.28) * 0.22 |> lp(@, 5400, 0.95) |> hp(@, 260)
+lead_r = lead_pat |> (tri(@.freq * 1.0032) * 0.44 + saw(@.freq * 1.0032) * 0.42 + sine(@.freq * 1.0032 + sine(@.freq * 2.0064) * @.freq * 0.30) * 0.26) * adsr(@.gate, 0.012, 0.16, 0.55, 0.28) * 0.22 |> lp(@, 5400, 0.95) |> hp(@, 260)
+
+drums_l = kick + sn_body + sn_noise_l + sn_snap_l + hat_l
+drums_r = kick + sn_body + sn_noise_r + sn_snap_r + hat_r
+
+mel_l = arp_l + lead_l
+mel_r = arp_r + lead_r
+mel_fx = stereo(mel_l, mel_r) |> pingpong(@, spb * 0.75, 0.32, 0.75, dry: 1.0, wet: 0.30) |> freeverb(@, 0.62, 0.40, dry: 1.0, wet: 0.22)
+
+body = stereo(drums_l + bass_l, drums_r + bass_r) + mel_fx + pad
+clean = body |> hp(@, 34) * 0.62
+out(clean)

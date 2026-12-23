@@ -1,0 +1,26 @@
+[IMAGE] One 2D game UI icon sheet with exactly eight separate icons in a spacious 4-column by 2-row grid, vivid anime action style with bold black outlines and clean cel shading, square format.
+[SCENE] On a uniform solid medium gray #8a8a8a background, place eight standalone icons in fixed grid positions: top row, a scarlet-red left-return house-and-arrow icon, a bright sky-blue sound-wave speaker icon, a gray speaker with a scarlet-red X icon, and a scarlet-red rounded rewind arrow icon; bottom row, a plump orange carrot with green leaves, an orange-gold lightning bolt, a checkpoint badge with a red flag, and a gold-and-scarlet circular rank-stamp outline with an empty center. Keep every icon fully visible with generous, even spacing.
+[RENDERING] Use bold, clean black exterior outlines and crisp cel shading.
+[RENDERING] Build each icon from clear large shape blocks with minimal internal detail.
+[RENDERING] Keep the eight icons consistent in scale and rendering.
+[EMPTY] Keep generous clear gaps between icons; keep the rank-stamp center empty.
+[PALETTE] Scarlet red, orange, gold, bright sky blue, gray, green, black, and solid medium gray #8a8a8a.
+[NEGATIVE] No over-rendering: no painted texture on every surface, no object-by-object drawing of foliage, rocks, water, sky or background.
+No hyper-detailed fur, bark, stone, or leaf rendering; a few confident marks stand for each.
+No sky gradients, no cloud detail, no glow around the sun, moon, or lights.
+No glossy digital painting, no airbrushed smooth gradients, no plastic or waxy skin.
+No bloom, lens flare, god rays, or haze unless the subject asks for them.
+No shallow depth of field, bokeh, or photographic blur.
+No 3D render look, no subsurface skin sheen, no CGI lighting.
+No evenly spread detail; detail sits in one or two places only.
+No perfectly symmetrical faces, poses, or compositions.
+No generic fantasy decoration: floating particles, sparkles, magic circles, random runes or glyphs.
+No extra eyes, mouths, faces, limbs, or tentacles; no melted or fused anatomy; hands have the correct number of fingers.
+No characters, animals, or props that the subject did not ask for.
+No text, letters, captions, title, signature, monogram, watermark, logo, frame, or border.
+No oversaturated or neon color unless the style card asks for it.
+No muddy, smeared, or noisy surface texture.
+No pixel art, pixel grid, dithering, retro game filter, or artificial low resolution in the generated source artwork.
+No character redesign, alternate clothes, extra accessories, or inconsistent eye shape.
+No glowing CGI, glossy plastic skin, or excessive gradients.
+No background, ground plane, cast shadow, typography, or weapon trails baked into the sprite sheet.

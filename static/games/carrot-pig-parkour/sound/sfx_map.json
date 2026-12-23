@@ -1,0 +1,85 @@
+{
+  "bgm_parkour": {
+    "id": "bgm_parkour",
+    "kind": "bgm",
+    "loop": true,
+    "bpm": 136,
+    "seconds": 28.235,
+    "gain": 0.42,
+    "note": "Loaded directly by _startBgm() on bgmGain"
+  },
+  "updateWind": {
+    "ids": ["amb_wind"],
+    "kind": "amb",
+    "loop": true,
+    "gain": 0.55,
+    "rule": "speed-normalized wind ambience (gain 0.08..1.0 * gain, rate 0.85..1.40)"
+  },
+  "updateZipline": {
+    "ids": ["zipline_loop"],
+    "kind": "amb",
+    "loop": true,
+    "gain": 0.52,
+    "rule": "active while sliding on zipline (rate 0.95..1.30)"
+  },
+  "playHoof": {
+    "ids": ["hoof_1", "hoof_2", "hoof_3"],
+    "gain": 0.64,
+    "rule": "random no-repeat trotter step on concrete rooftop, pitch scaled by speed"
+  },
+  "playWallStep": {
+    "ids": ["wall_step_1", "wall_step_2"],
+    "gain": 0.68,
+    "rule": "random no-repeat wall-run step on red panel"
+  },
+  "playJump": {
+    "ids": ["jump"],
+    "gain": 0.68,
+    "rule": "single energetic jump whoosh + kick"
+  },
+  "playLand": {
+    "ids": ["land_soft", "land_heavy"],
+    "gain": 0.72,
+    "rule": "impact > 14 selects land_heavy, otherwise land_soft; gain scaled by impact"
+  },
+  "playVault": {
+    "ids": ["vault"],
+    "gain": 0.72,
+    "rule": "front-hoof double tap + vault whoosh"
+  },
+  "playSlide": {
+    "ids": ["slide"],
+    "gain": 0.68,
+    "rule": "belly concrete friction + wind slide"
+  },
+  "playSpringPad": {
+    "ids": ["spring_pad"],
+    "gain": 0.76,
+    "rule": "Runner's Vision orange/red boost jump pad"
+  },
+  "playOinkHappy": {
+    "ids": ["oink_happy_1", "oink_happy_2"],
+    "gain": 0.68,
+    "rule": "random no-repeat cheerful pig grunt on carrot/boost"
+  },
+  "playOinkBonk": {
+    "ids": ["oink_bonk"],
+    "gain": 0.70,
+    "rule": "cute startled squeak + bonk on collision/fall"
+  },
+  "playCarrotChime": {
+    "ids": ["carrot_chime"],
+    "gain": 0.76,
+    "rule": "crispy carrot crunch + D-major sparkle chime"
+  },
+  "playCheckpoint": {
+    "ids": ["checkpoint"],
+    "gain": 0.74,
+    "rule": "Mirror's Edge ascending synth chime at checkpoint"
+  },
+  "playGoalFanfare": {
+    "ids": ["goal_fanfare"],
+    "gain": 0.84,
+    "rule": "radiant Dmaj9 victory fanfare at golden carrot goal arch"
+  }
+}

@@ -1,0 +1,15 @@
+// oink_happy_1 — cheerful double pig grunt ("꿀-꿀!") (0.34s)
+// bpm = 750 -> 1 step = 0.08s. Grunts at step 0 (0.00s) and step 2 (0.16s).
+bpm = 750
+
+grunts = n"d3 ~ f3 ~ ~ ~ ~ ~"
+flutter = 0.74 + 0.26 * sine(38)
+l_src = grunts |> (saw(@.freq * (0.86 + 0.42 * (1.0 - ar(@.gate, 0.001, 0.085)))) * flutter + noise(0, 0, 59) * 0.16) * adsr(@.gate, 0.008, 0.095, 0.0, 0.0)
+r_src = grunts |> (saw(@.freq * 1.004 * (0.86 + 0.42 * (1.0 - ar(@.gate, 0.001, 0.085)))) * flutter + noise(0, 0, 401) * 0.16) * adsr(@.gate, 0.008, 0.095, 0.0, 0.0)
+
+l_form = (l_src |> bp(@, 560, 3.0) * 1.0) + (l_src |> bp(@, 1280, 3.8) * 0.85)
+r_form = (r_src |> bp(@, 560, 3.0) * 1.0) + (r_src |> bp(@, 1280, 3.8) * 0.85)
+
+oink_l = l_form * 0.36 |> hp(@, 95)
+oink_r = r_form * 0.36 |> hp(@, 95)
+out(stereo(oink_l, oink_r))

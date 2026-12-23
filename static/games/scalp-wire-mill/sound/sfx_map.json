@@ -1,0 +1,15 @@
+{
+  "bgm_mill": "assets/audio/bgm_mill.ogg",
+  "sfx_tap": "assets/audio/sfx_tap.ogg",
+  "sfx_sprout": "assets/audio/sfx_sprout.ogg",
+  "sfx_merge_soft": "assets/audio/sfx_merge_soft.ogg",
+  "sfx_merge_metal": "assets/audio/sfx_merge_metal.ogg",
+  "sfx_pluck": "assets/audio/sfx_pluck.ogg",
+  "sfx_die_latch": "assets/audio/sfx_die_latch.ogg",
+  "sfx_die_draw": "assets/audio/sfx_die_draw.ogg",
+  "sfx_die_spark": "assets/audio/sfx_die_spark.ogg",
+  "sfx_upgrade": "assets/audio/sfx_upgrade.ogg",
+  "sfx_clipper": "assets/audio/sfx_clipper.ogg",
+  "sfx_wig_pop": "assets/audio/sfx_wig_pop.ogg",
+  "sfx_finale": "assets/audio/sfx_finale.ogg"
+}

@@ -1,0 +1,13 @@
+// wax_bend — 립스틱 심이 휘며 압력 받는 묵직한 왁스 삐걱임 (0.22s)
+bpm = 60
+h = trigger(0.2)
+env = ar(h, 0.018, 0.18)
+sw = ar(h, 0.025, 0.14)
+// 스틱-슬립(stick-slip) 왁스 미세 진동 모듈레이션
+slip = noise(42, 0, 137) * 0.45 + 0.55
+// 둔탁한 왁스 굴곡 저중역 그론 + 마찰 크릭
+groan = (saw(128 - sw * 32) |> bp(@, 440 + sw * 340, 2.2)) * slip * 0.58
+creak = (saw(265 + sw * 95) |> bp(@, 880 + sw * 420, 2.6)) * slip * 0.36
+scrape = (noise(0, 0, 193) |> bp(@, 1350 + sw * 600, 1.5)) * ar(h, 0.012, 0.16) * 0.42
+mix = (groan + creak + scrape) * env * 0.64 |> hp(@, 75) |> lp(@, 4500, 0.7)
+out(mix, mix)

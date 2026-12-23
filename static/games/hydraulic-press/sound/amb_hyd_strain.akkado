@@ -1,0 +1,7 @@
+// amb_hyd_strain — High-pressure hydraulic pump whine + heavy mechanical pulse (4s loop, mono).
+bpm = 60
+pulse = 0.82 + 0.18 * sine(4.0)
+whine = (sine(126) * 0.45 + sine(252) * 0.35 + (saw(126) |> lp(@, 1300, 1.1)) * 0.28) * pulse
+rattle = (noise(0, 0, 77) |> bp(@, 1850, 1.6)) * pow(1 - phasor(24), 4) * 0.20
+mix = (whine + rattle) * 0.34 |> hp(@, 45) |> lp(@, 3400, 0.8) |> hp(@, 40)
+out(mix, mix)

@@ -1,0 +1,86 @@
+{
+  "name": "정수리 선재 공방 (incremental-arcade/01)",
+  "kit_version": "0.1.0",
+  "as_of": "2026-12-05",
+  "root": "..",
+  "doc": "economy/economy.md",
+  "unit": {
+    "E": "두피 클릭·발모 → 드래그 길이 합체 → 인발기 +1강 제련 1사이클",
+    "y_chip": "1 E당 평균 절삭 칩 획득량"
+  },
+  "constants": {
+    "AUTO_SPROUT_INTERVAL_S": {
+      "source": "game.js",
+      "regex": "const AUTO_SPROUT_INTERVAL_S = ([0-9.]+);",
+      "value": 6.5
+    },
+    "TAP_SPROUT_GAIN": {
+      "source": "game.js",
+      "regex": "const TAP_SPROUT_GAIN = ([0-9.]+);",
+      "value": 0.55
+    },
+    "DIE_BASE_DRAW_S": {
+      "source": "game.js",
+      "regex": "const DIE_BASE_DRAW_S = ([0-9.]+);",
+      "value": 0.42
+    },
+    "DIE_CHIP_MULT": {
+      "source": "game.js",
+      "regex": "const DIE_CHIP_MULT = ([0-9.]+);",
+      "value": 12
+    },
+    "PLUCK_STRETCH_RATIO": {
+      "source": "game.js",
+      "regex": "const PLUCK_STRETCH_RATIO = ([0-9.]+);",
+      "value": 1.52
+    },
+    "MAX_TIER": {
+      "source": "game.js",
+      "regex": "const MAX_TIER = (\\d+);",
+      "value": 10
+    }
+  },
+  "assumptions": {
+    "active_tap_hz": 2.5,
+    "active_cycle_s": 8.0,
+    "first_reward_s": 0.5,
+    "empty_gap_s": 1.8
+  },
+  "checks": [
+    {
+      "id": "L1_TR",
+      "kind": "band",
+      "band": "L1.t_r",
+      "label": "인발기 흡입 반응 시간",
+      "value": "DIE_BASE_DRAW_S"
+    },
+    {
+      "id": "L1_FIRST",
+      "kind": "band",
+      "band": "L1.first_reward_s",
+      "label": "첫 클릭 보상 지연",
+      "value": "first_reward_s"
+    },
+    {
+      "id": "L2_GAP",
+      "kind": "band",
+      "band": "L2.empty_gap_s",
+      "label": "연속 합체·인발 간 빈 구간",
+      "value": "empty_gap_s"
+    },
+    {
+      "id": "IDLE_RATIO",
+      "kind": "band",
+      "band": "ALL.idle_ratio",
+      "label": "무입력 자동 발모 대 능동 클릭 비율",
+      "value": "(1 / AUTO_SPROUT_INTERVAL_S) / (active_tap_hz * TAP_SPROUT_GAIN)"
+    },
+    {
+      "id": "NO_WALL_CLOCK",
+      "kind": "rule",
+      "label": "벽시계(오프라인·일일) 보상 없음",
+      "pass": true,
+      "note": "Date.now/localStorage 오프라인 누적 미사용"
+    }
+  ]
+}

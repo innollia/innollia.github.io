@@ -1,0 +1,31 @@
+﻿[IMAGE] A single-page 2D game UI icon sheet on a solid medium gray background (#8a8a8a), vertical 2:3, eight separate icons in a 4-column by 2-row grid with wide even spacing and no border.
+[SCENE] Eight isolated icons, each occupying about one-sixth of the page width and one-quarter of its height, centered in its own grid cell: top row, a silver cutter blade, a fingertip with a red nail, a small silver teaspoon, and a cosmetics brush; bottom row, a speaker crossed by a red diagonal slash, an open palm, a rectangular piece of carving soap, and a small house shape. Front view, evenly sized, with clear gaps between icons; soft neutral light from upper left.
+[RENDERING] Use wobbly dark sepia pen outlines of varied weight around every shape, with simplified forms and only a few fine interior lines.
+Fill each area with one flat muted color, with no gradients, blending, or shading inside areas.
+Use at most a few short pen-hatching strokes for shadows.
+Keep every icon isolated, with no extra scenery or decoration.
+[EMPTY] Keep the spaces between all eight icons and the surrounding background uniformly solid medium gray (#8a8a8a).
+[PALETTE] Dark sepia, silver gray, muted red, muted cream, medium gray (#8a8a8a).
+[NEGATIVE]
+No over-rendering: no painted texture on every surface, no object-by-object drawing of foliage, rocks, water, sky or background.
+No hyper-detailed fur, bark, stone, or leaf rendering; a few confident marks stand for each.
+No sky gradients, no cloud detail, no glow around the sun, moon, or lights.
+No glossy digital painting, no airbrushed smooth gradients, no plastic or waxy skin.
+No bloom, lens flare, god rays, or haze unless the subject asks for them.
+No shallow depth of field, bokeh, or photographic blur.
+No 3D render look, no subsurface skin sheen, no CGI lighting.
+No evenly spread detail; detail sits in one or two places only.
+No perfectly symmetrical faces, poses, or compositions.
+No generic fantasy decoration: floating particles, sparkles, magic circles, random runes or glyphs.
+No extra eyes, mouths, faces, limbs, or tentacles; no melted or fused anatomy; hands have the correct number of fingers.
+No characters, animals, or props that the subject did not ask for.
+No text, letters, captions, title, signature, monogram, watermark, logo, frame, or border.
+No oversaturated or neon color unless the style card asks for it.
+No muddy, smeared, or noisy surface texture.
+No gradient, soft shading or blended color inside any area.
+No watercolor bleeding, pooling, granulation or paper texture painted over the image.
+No cross-hatched fills and no engraved or etched look.
+No clean vector line art with uniform line weight; no anime or cel shading.
+No copied figures, scenes or compositions from Arthur Rackham's published plates.
+No sun or moon glow in the sky.
+No half-empty page with the subject pushed into a corner.

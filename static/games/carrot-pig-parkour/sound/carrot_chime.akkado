@@ -1,0 +1,15 @@
+// carrot_chime — crispy carrot crunch ("아삭!") + sparkling D-major chime (0.38s)
+// bpm = 1000 -> 1 step = 0.06s. Crunch at 0.00s, chime notes at 0.06s, 0.12s, 0.18s.
+bpm = 1000
+
+crackle = noise(95, 0, 17) * 0.5 + 0.5
+crunch_env = ar(trigger(0.04), 0.001, 0.065)
+crunch_l = noise(0, 0, 41) * crackle * crunch_env * 0.46 |> hp(@, 1750) |> lp(@, 6800, 0.8)
+crunch_r = noise(0, 0, 389) * crackle * crunch_env * 0.46 |> hp(@, 1750) |> lp(@, 6800, 0.8)
+bite = tri(450 + ar(trigger(0.04), 0.001, 0.015) * 260) * ar(trigger(0.04), 0.001, 0.028) * 0.22
+
+chime = n"~ a5 d6 f#6 ~ ~ ~ ~ ~"
+bell_l = chime |> (sine(@.freq + sine(@.freq * 2) * @.freq * 0.34 * adsr(@.gate, 0.001, 0.05, 0.0, 0.0)) * 0.65 + tri(@.freq * 2) * 0.18) * adsr(@.gate, 0.002, 0.14, 0.0, 0.0) * 0.36 |> hp(@, 300)
+bell_r = chime |> (sine(@.freq * 1.003 + sine(@.freq * 2.006) * @.freq * 0.34 * adsr(@.gate, 0.001, 0.05, 0.0, 0.0)) * 0.65 + tri(@.freq * 2.006) * 0.18) * adsr(@.gate, 0.002, 0.14, 0.0, 0.0) * 0.36 |> hp(@, 300)
+
+out(stereo(crunch_l + bite + bell_l, crunch_r + bite + bell_r) * 1.15 |> hp(@, 120))

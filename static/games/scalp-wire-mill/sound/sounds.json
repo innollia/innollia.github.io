@@ -1,0 +1,81 @@
+[
+  {
+    "id": "bgm_mill",
+    "kind": "bgm",
+    "patch": "bgm_mill.akkado",
+    "seconds": 16.271186,
+    "bpm": 118
+  },
+  {
+    "id": "sfx_tap",
+    "kind": "sfx",
+    "patch": "sfx_tap.akkado",
+    "seconds": 0.2
+  },
+  {
+    "id": "sfx_sprout",
+    "kind": "sfx",
+    "patch": "sfx_sprout.akkado",
+    "seconds": 0.2
+  },
+  {
+    "id": "sfx_merge_soft",
+    "kind": "sfx",
+    "patch": "sfx_merge_soft.akkado",
+    "seconds": 0.25
+  },
+  {
+    "id": "sfx_merge_metal",
+    "kind": "sfx",
+    "patch": "sfx_merge_metal.akkado",
+    "seconds": 0.3
+  },
+  {
+    "id": "sfx_pluck",
+    "kind": "sfx",
+    "patch": "sfx_pluck.akkado",
+    "seconds": 0.25
+  },
+  {
+    "id": "sfx_die_latch",
+    "kind": "sfx",
+    "patch": "sfx_die_latch.akkado",
+    "seconds": 0.22
+  },
+  {
+    "id": "sfx_die_draw",
+    "kind": "sfx",
+    "patch": "sfx_die_draw.akkado",
+    "seconds": 0.42
+  },
+  {
+    "id": "sfx_die_spark",
+    "kind": "sfx",
+    "patch": "sfx_die_spark.akkado",
+    "seconds": 0.26
+  },
+  {
+    "id": "sfx_upgrade",
+    "kind": "sfx",
+    "patch": "sfx_upgrade.akkado",
+    "seconds": 0.32
+  },
+  {
+    "id": "sfx_clipper",
+    "kind": "sfx",
+    "patch": "sfx_clipper.akkado",
+    "seconds": 0.32
+  },
+  {
+    "id": "sfx_wig_pop",
+    "kind": "sfx",
+    "patch": "sfx_wig_pop.akkado",
+    "seconds": 0.55
+  },
+  {
+    "id": "sfx_finale",
+    "kind": "sfx",
+    "patch": "sfx_finale.akkado",
+    "seconds": 1.1
+  }
+]

@@ -1,0 +1,31 @@
+[IMAGE] Single-page vertical 2:3 illustration on cream paper: an antique pen illustration of a still life with a new red lipstick, an open nine-pan eyeshadow palette, and a slice of strawberry cake with white whipped cream, on a vanity against a uniform medium gray #8a8a8a background.
+[SCENE] Three objects only: a new red lipstick stands at the right center, about one-third of the image height, with a black case, a gold twist ring, and a pointed red bullet; in front of it, an open nine-pan eyeshadow palette and a slice of strawberry cake topped with white whipped cream sit side by side on the vanity. Eye-level view from a slight front angle. The lipstick, palette, and cake occupy the central lower half. Even frontal light.
+[RENDERING] Wobbly dark sepia pen outlines of varied weight run around every form; shapes are simplified, with only a few fine lines inside them.
+Each area has one flat muted color, with no gradients, blending, or shading inside an area.
+Shadows are a few short pen-hatching strokes in two places at most; no shadow washes.
+Only the main objects have lines inside their outlines; everything else is outline and flat fill.
+[EMPTY] The background is a uniform medium gray #8a8a8a, with open gray space between and around the objects; the vanity surface is a single flat area.
+[PALETTE] Dark sepia, black, muted red, gold, muted eyeshadow colors, white, cream paper, medium gray #8a8a8a.
+[NEGATIVE]
+No over-rendering: no painted texture on every surface, no object-by-object drawing of foliage, rocks, water, sky or background.
+No hyper-detailed fur, bark, stone, or leaf rendering; a few confident marks stand for each.
+No sky gradients, no cloud detail, no glow around the sun, moon, or lights.
+No glossy digital painting, no airbrushed smooth gradients, no plastic or waxy skin.
+No bloom, lens flare, god rays, or haze unless the subject asks for them.
+No shallow depth of field, bokeh, or photographic blur.
+No 3D render look, no subsurface skin sheen, no CGI lighting.
+No evenly spread detail; detail sits in one or two places only.
+No perfectly symmetrical faces, poses, or compositions.
+No generic fantasy decoration: floating particles, sparkles, magic circles, random runes or glyphs.
+No extra eyes, mouths, faces, limbs, or tentacles; no melted or fused anatomy; hands have the correct number of fingers.
+No characters, animals, or props that the subject did not ask for.
+No text, letters, captions, title, signature, monogram, watermark, logo, frame, or border.
+No oversaturated or neon color unless the style card asks for it.
+No muddy, smeared, or noisy surface texture.
+No gradient, soft shading or blended color inside any area.
+No watercolor bleeding, pooling, granulation or paper texture painted over the image.
+No cross-hatched fills and no engraved or etched look.
+No clean vector line art with uniform line weight; no anime or cel shading.
+No copied figures, scenes or compositions from Arthur Rackham's published plates.
+No sun or moon glow in the sky.
+No half-empty page with the subject pushed into a corner.

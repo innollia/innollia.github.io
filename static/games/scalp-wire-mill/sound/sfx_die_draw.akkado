@@ -1,0 +1,9 @@
+// sfx_die_draw — Wire drawing suck & sharpen zip
+bpm = 60
+h = trigger(0.1)
+e = ar(h, 0.015, 0.28)
+zp = (saw(240 + (1.0 - e) * 680) |> bp(@, 1400 + (1.0 - e) * 1800, 1.8)) * e * 0.38
+shave = (noise(0, 0, 97) |> bp(@, 3200, 1.4)) * e * 0.30
+ding = sine(1320) * ar(h, 0.08, 0.16) * 0.22
+mix = (zp + shave + ding) * 0.52 |> hp(@, 90)
+out(mix, mix)

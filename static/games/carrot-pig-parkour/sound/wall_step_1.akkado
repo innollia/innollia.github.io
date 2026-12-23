@@ -1,0 +1,11 @@
+// wall_step_1 — sharp elastic hoof kick off red acrylic/metal wall-run panel (0.16s)
+bpm = 60
+
+p_env = ar(trigger(0.5), 0.0007, 0.013)
+thump = sine(185 + p_env * 255) * ar(trigger(0.5), 0.001, 0.030) * 0.22
+panel_l = (sine(420) * 0.36 + sine(685) * 0.32 + tri(1240) * 0.28) * ar(trigger(0.5), 0.001, 0.052) * 0.20
+panel_r = (sine(423) * 0.36 + sine(689) * 0.32 + tri(1248) * 0.28) * ar(trigger(0.5), 0.001, 0.052) * 0.20
+slap_l = noise(0, 0, 211) * ar(trigger(0.5), 0.0005, 0.022) * 0.95 |> bp(@, 2450, 0.95) |> hp(@, 750)
+slap_r = noise(0, 0, 739) * ar(trigger(0.5), 0.0005, 0.022) * 0.95 |> bp(@, 2450, 0.95) |> hp(@, 750)
+
+out(stereo(thump + panel_l + slap_l, thump + panel_r + slap_r) * 0.68 |> hp(@, 135))

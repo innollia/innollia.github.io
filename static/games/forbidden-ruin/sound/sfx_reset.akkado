@@ -1,0 +1,15 @@
+// sfx_reset — 새것 복원 반짝이는 역방향 스윕 + 차임 (0.45s)
+bpm = 60
+h = trigger(0.2)
+// 역방향 빨아올리는 스웰 (0.0s ~ 0.14s 정점)
+rev_env = ar(h, 0.130, 0.050)
+whoosh = (noise(0, 0, 313) |> bp(@, 950 + rev_env * 4600, 1.5)) * rev_env * 0.65
+rise = sine(440 + rev_env * 660) * rev_env * 0.26
+// 반짝이는 복원 아르페지오 차임 (F5 -> Ab5 -> C6 -> F6)
+fn sparkle_v(f, g, v) -> (sine(f) * 0.72 + sine(f * 2.0) * 0.22 + sine(f * 3.98) * 0.10) * adsr(g, 0.001, 0.14, 0.0, 0.025) * v
+n0 = n"[~@0.0900 c5:0.75@0.1000 ~@3.8100]".slow(4) |> sparkle_v(698.46, @.gate, @.vel)
+n1 = n"[~@0.1350 c5:0.82@0.1100 ~@3.7550]".slow(4) |> sparkle_v(830.61, @.gate, @.vel)
+n2 = n"[~@0.1800 c5:0.90@0.1200 ~@3.7000]".slow(4) |> sparkle_v(1046.50, @.gate, @.vel)
+n3 = n"[~@0.2250 c5:1.00@0.1450 ~@3.6300]".slow(4) |> sparkle_v(1396.91, @.gate, @.vel)
+mix = (whoosh + rise + (n0 + n1 + n2 + n3) * 0.44) * 0.36 |> hp(@, 180)
+out(mix, mix)

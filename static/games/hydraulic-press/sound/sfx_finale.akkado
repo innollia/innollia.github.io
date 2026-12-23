@@ -1,0 +1,11 @@
+// sfx_finale — All 8/8 specimen mastery ceremonial bell & chord fanfare (~2.9s).
+bpm = 80
+arp = n"[f4@0.35 ab4@0.35 c5@0.35 f5@2.45 ~@0.5]".slow(4)
+fanfare = arp |> (sine(@.freq) * 0.55 + sine(@.freq * 2.0) * 0.25 + sine(@.freq * 3.0) * 0.10) * adsr(@.gate, 0.004, 0.45, 0.28, 0.45) * @.vel
+ch_f = n"[f3@3.1 ~@0.9]".slow(4) |> (sine(@.freq) * 0.7 + (saw(@.freq) |> lp(@, 950, 0.7)) * 0.3) * adsr(@.gate, 0.02, 0.6, 0.45, 0.55) * 0.28
+ch_a = n"[a3@3.1 ~@0.9]".slow(4) |> sine(@.freq) * adsr(@.gate, 0.02, 0.6, 0.45, 0.55) * 0.22
+ch_c = n"[c4@3.1 ~@0.9]".slow(4) |> sine(@.freq) * adsr(@.gate, 0.02, 0.6, 0.45, 0.55) * 0.22
+shimmer = (noise(0, 0, 733) |> bp(@, 3600, 1.4)) * ar(trigger(0.08), 0.002, 0.14) * 0.20
+mix = (fanfare * 0.50 + ch_f + ch_a + ch_c + shimmer) * 0.46 |> hp(@, 60)
+wet = mix |> freeverb(@, 0.42, 0.55, 0.22, 0.7, 1.0, 0.15)
+out(wet * 0.65, wet * 0.65)

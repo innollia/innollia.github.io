@@ -1,0 +1,8 @@
+// sfx_wax_extrude — Dense wax / clay plastic groan and tearing wrapper.
+bpm = 60
+h = trigger(0.1)
+env = ar(h, 0.018, 0.30)
+groan = (saw(115 - env * 28) |> bp(@, 480 + env * 320, 1.6)) * 0.45
+scrape = (noise(0, 0, 67) |> bp(@, 1100, 1.1)) * ar(h, 0.01, 0.22) * 0.55
+mix = (groan + scrape) * env * 0.46 |> hp(@, 70)
+out(mix, mix)

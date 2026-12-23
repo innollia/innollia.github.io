@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>정수리 선재 공방</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="stage-wrap">
+    <div id="mill-stage" role="application" aria-label="정수리 선재 공방">
+      <!-- 1순위: 실시간 3D + Dead Cells풍 픽셀 필터 무대 -->
+      <canvas id="mill-canvas" width="960" height="600"></canvas>
+
+      <!-- 3순위: 좌상단 순수 픽셀 유틸 아이콘 (상자 없음) -->
+      <nav id="util-corner" aria-label="공통 유틸">
+        <a href="../" id="btn-hub" class="util-ico" title="허브">
+          <img src="assets/ui/ico_hub.png" alt="" draggable="false" />
+        </a>
+        <button id="btn-sound" class="util-ico" aria-pressed="true" title="음향">
+          <img id="ico-sound-img" src="assets/ui/ico_sound.png" alt="" draggable="false" />
+        </button>
+        <button id="btn-reset" class="util-ico" title="초기화">
+          <img src="assets/ui/ico_reset.png" alt="" draggable="false" />
+        </button>
+      </nav>
+
+      <!-- 2순위: 상단 통합 밀도 돌파 게이지 & 재화 계기 -->
+      <header id="top-bar" class="px-frame-top">
+        <div class="bar-meta">
+          <span class="meta-chip" id="hud-cycle">1차 제련</span>
+          <span class="meta-chip accent" id="hud-scrap">0 칩</span>
+          <span class="meta-chip" id="hud-max-tier">최고 +0강</span>
+        </div>
+        <div class="density-track">
+          <div id="density-fill"></div>
+          <span id="density-label">밀도 0 / 120</span>
+        </div>
+      </header>
+
+      <!-- 2순위: 좌측 설비 버튼 -->
+      <aside id="left-rail" class="side-rail">
+        <button class="upg-btn" id="upg-pore" data-upg="pore">
+          <img src="assets/ui/ico_pore.png" alt="" draggable="false" />
+          <span class="upg-info">
+            <strong class="upg-name">모공 개방</strong>
+            <span class="upg-sub" id="sub-pore">Lv.1 · 6공</span>
+            <span class="upg-cost" id="cost-pore">18 칩</span>
+          </span>
+        </button>
+        <button class="upg-btn" id="upg-pulse" data-upg="pulse">
+          <img src="assets/ui/ico_pulse.png" alt="" draggable="false" />
+          <span class="upg-info">
+            <strong class="upg-name">모근 압력</strong>
+            <span class="upg-sub" id="sub-pulse">Lv.1 · ×1.0</span>
+            <span class="upg-cost" id="cost-pulse">24 칩</span>
+          </span>
+        </button>
+      </aside>
+
+      <!-- 2순위: 우측 설비 버튼 + 물리 수확 도구 거치대 -->
+      <aside id="right-rail" class="side-rail">
+        <button class="upg-btn" id="upg-grip" data-upg="grip">
+          <img src="assets/ui/ico_grip.png" alt="" draggable="false" />
+          <span class="upg-info">
+            <strong class="upg-name">자석 집게</strong>
+            <span class="upg-sub" id="sub-grip">Lv.1 · 1가닥</span>
+            <span class="upg-cost" id="cost-grip">35 칩</span>
+          </span>
+        </button>
+        <button class="upg-btn" id="upg-die" data-upg="die">
+          <img src="assets/ui/ico_die.png" alt="" draggable="false" />
+          <span class="upg-info">
+            <strong class="upg-name">황동 다이스</strong>
+            <span class="upg-sub" id="sub-die">한계 +3강</span>
+            <span class="upg-cost" id="cost-die">60 칩</span>
+          </span>
+        </button>
+
+        <div class="tool-dock">
+          <button class="upg-btn tool-btn" id="btn-clipper">
+            <img src="assets/ui/ico_clipper.png" alt="" draggable="false" />
+            <span class="upg-info">
+              <strong class="upg-name">바리깡</strong>
+              <span class="upg-sub" id="sub-clipper">대기</span>
+            </span>
+          </button>
+          <button class="upg-btn tool-btn wig-btn" id="btn-wig" disabled>
+            <img src="assets/ui/ico_wig.png" alt="" draggable="false" />
+            <span class="upg-info">
+              <strong class="upg-name">가발 탈착</strong>
+              <span class="upg-sub" id="sub-wig">밀도 미달</span>
+            </span>
+          </button>
+        </div>
+      </aside>
+
+      <!-- 정산(삭발/가발 탈착) 영구 개조 모달 -->
+      <div id="harvest-modal" class="modal-backdrop hidden">
+        <div class="modal-panel">
+          <h2 id="harvest-title">1차 제련 정산</h2>
+          <p class="modal-summary" id="harvest-summary">수확 선재 · 코일 +1</p>
+          <div class="perk-grid" id="perk-grid"></div>
+          <button id="btn-next-cycle" class="action-btn">다음 제련 개시</button>
+        </div>
+      </div>
+
+      <!-- 최종 +10강 완결 엔딩 모달 -->
+      <div id="finale-modal" class="modal-backdrop hidden">
+        <div class="modal-panel">
+          <h2>+10강 초전도 공명 완료</h2>
+          <p class="modal-summary" id="finale-summary">정수리 전체가 단결정 광섬유 코일로 완성됨</p>
+          <div class="finale-actions">
+            <button id="btn-continue-free" class="action-btn">자유 작업 계속</button>
+            <button id="btn-replay" class="action-btn secondary">새 정수리 시작</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 시작 화면 (오디오 잠금 해제) -->
+      <div id="start-overlay">
+        <div class="start-panel">
+          <h1>정수리 선재 공방</h1>
+          <p class="start-sub">발모 · 길이 합체 · 인발 제련</p>
+          <button id="btn-start" class="action-btn">작업대 가동</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/three@0.149.0/build/three.min.js"></script>
+  <script src="audio.js"></script>
+  <script src="mill3d.js"></script>
+  <script src="game.js"></script>
+</body>
+</html>

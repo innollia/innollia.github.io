@@ -1,0 +1,9 @@
+// sfx_place — Setting a specimen onto the solid steel anvil.
+bpm = 60
+h = trigger(0.1)
+pe = ar(h, 0.0008, 0.05)
+thud = sine(68 + pe * 140) * ar(h, 0.001, 0.15) * 0.65
+clang = (sine(420) * 0.4 + sine(680) * 0.2) * ar(h, 0.001, 0.12) * 0.25
+clack = (noise(0, 0, 19) |> lp(@, 1800, 0.9)) * ar(h, 0.0005, 0.035) * 0.55
+mix = (thud + clang + clack) * 0.45 |> hp(@, 40)
+out(mix, mix)

@@ -1,27 +1,94 @@
 {{ define "main" }}
-<article class="post games">
-  <header class="page-header"><h1 class="page-title">{{ .Title }}</h1></header>
-  <p>{{ .Description }}</p>
-  {{- with where site.Data.games "hidden" "!=" true }}
-  <div class="game-list">
-    {{- range . }}
+{{- /* 게임 목록: 닌텐도 스위치 홈처럼 큰 정사각 카드가 가로로 늘어서고, 고른 카드는 청록 테두리, 아래에 이름과 순번.
+     그 밑에 '모든 소프트웨어' 격자. 카드를 누르면 그 게임으로 간다(브라우저에서 바로 돈다).
+     항목은 data/games.yaml. hidden: true 는 목록에 안 나온다(주소로만). */ -}}
+{{- $games := where site.Data.games "hidden" "!=" true }}
+{{- $n := len $games }}
+<article class="post games sw">
+  <header class="sw-top">
+    <span class="sw-dot" aria-hidden="true"></span>
+    <h1 class="sw-title">{{ .Title }}</h1>
+    <span class="sw-count">전체 {{ $n }}개</span>
+  </header>
+  {{- with $games }}
+  <div class="sw-row" role="list">
+    {{- range $i, $g := . }}
     {{- $dir := printf "/games/%s/" .slug }}
-    <a class="game-card" href="{{ .url | default $dir }}">
-      {{- with .thumb }}<img src="{{ if hasPrefix . "/" }}{{ . }}{{ else }}{{ $dir }}{{ . }}{{ end }}" alt="" loading="lazy">{{ end }}
-      <strong>{{ .title }}</strong>
-      {{- with .desc }}<span>{{ . }}</span>{{ end }}
+    <a class="sw-tile" role="listitem" href="{{ .url | default $dir }}" data-i="{{ add $i 1 }}" data-title="{{ .title }}" data-desc="{{ .desc }}">
+      {{- with .thumb }}<img src="{{ if hasPrefix . "/" }}{{ . }}{{ else }}{{ $dir }}{{ . }}{{ end }}" alt="" loading="{{ if lt $i 4 }}eager{{ else }}lazy{{ end }}">
+      {{- else }}<span class="sw-noimg" style="--h:{{ mod (mul (add $i 3) 47) 360 }}">{{ substr .title 0 1 }}</span>{{ end }}
+      <span class="sw-name">{{ .title }}</span>
     </a>
     {{- end }}
   </div>
-  {{- else }}
-  <p>첫 게임을 올리는 중입니다.</p>
+  <div class="sw-cap" aria-live="polite"><b id="sw-cap-title"></b><span id="sw-cap-num"></span></div>
+  <p class="sw-desc" id="sw-desc"></p>
+
+  <h2 class="sw-h2">모든 소프트웨어</h2>
+  <div class="sw-grid">
+    {{- range $i, $g := . }}
+    {{- $dir := printf "/games/%s/" .slug }}
+    <a class="sw-cell" href="{{ .url | default $dir }}" title="{{ .title }}">
+      {{- with .thumb }}<img src="{{ if hasPrefix . "/" }}{{ . }}{{ else }}{{ $dir }}{{ . }}{{ end }}" alt="" loading="lazy">
+      {{- else }}<span class="sw-noimg" style="--h:{{ mod (mul (add $i 3) 47) 360 }}">{{ substr .title 0 1 }}</span>{{ end }}
+      <span class="sw-name">{{ .title }}</span>
+    </a>
+    {{- end }}
+  </div>
   {{- end }}
 </article>
 <style>
-.game-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;margin-top:1em}
-.game-card{display:flex;flex-direction:column;gap:6px;padding:10px;border:2px solid currentColor;text-decoration:none}
-.game-card img{width:100%;aspect-ratio:16/10;object-fit:cover;margin:0;border:0;background:#0003}
-.game-card strong{font-size:1.15em}
-.game-card span{opacity:.8;font-size:.9em}
+article.post.sw{--sel:#00c3e3;--line:#ffffff33;--sub:#bbb;padding:18px 0 26px;max-width:none}
+.sw-top{display:flex;align-items:center;gap:14px;padding:0 20px}
+.sw-dot{width:34px;height:34px;border-radius:50%;background:#e60012;flex:none}
+.sw-title{margin:0;font-size:1.7em;font-weight:500;flex:1}
+.sw-count{color:var(--sub);font-size:1.05em}
+.sw-row{display:flex;gap:14px;overflow-x:auto;scroll-snap-type:x mandatory;padding:18px 20px 10px;scroll-padding:0 20px;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.sw-row::-webkit-scrollbar{display:none}
+.sw-tile,.sw-cell{position:relative;flex:none;display:block;background:#0004;border:3px solid var(--line);text-decoration:none;outline:none;transition:transform .12s,border-color .12s}
+.sw-tile{width:min(44vw,210px);aspect-ratio:1;scroll-snap-align:start}
+.sw-tile img,.sw-cell img,.sw-noimg{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;margin:0;border:0}
+.sw-noimg{display:grid;place-items:center;font-size:3.2em;font-weight:700;color:#fff;background:hsl(var(--h) 60% 52%)}
+.sw-name{position:absolute;left:0;right:0;bottom:0;padding:6px 8px;background:#000b;color:#fff;font-size:.95em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+.sw-tile.is-sel,.sw-tile:focus-visible,.sw-cell:focus-visible{border-color:var(--sel);box-shadow:0 0 0 3px var(--sel)}
+.sw-tile:active,.sw-cell:active{transform:scale(.96)}
+.sw-cap{display:flex;gap:18px;align-items:baseline;padding:6px 20px 0;font-size:1.25em;min-height:1.6em}
+.sw-cap b{font-weight:500}
+.sw-cap span{color:var(--sub);white-space:nowrap;font-variant-numeric:tabular-nums}
+.sw-desc{padding:4px 20px 0;margin:0;color:var(--sub);min-height:3em;font-size:.95em}
+.sw-h2{font-size:1.15em;font-weight:500;margin:26px 20px 10px;color:var(--sub)}
+.sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding:0 20px}
+.sw-cell{aspect-ratio:1}
+.sw-cell .sw-name{font-size:.78em;padding:4px 5px}
+@media (hover:hover){.sw-tile:hover,.sw-cell:hover{border-color:var(--sel)}}
 </style>
+<script>
+(() => {
+  const tiles = [...document.querySelectorAll('.sw-tile')];
+  if (!tiles.length) return;
+  const row = document.querySelector('.sw-row'), n = tiles.length;
+  const capT = document.getElementById('sw-cap-title'), capN = document.getElementById('sw-cap-num'), capD = document.getElementById('sw-desc');
+  const pad = v => String(v).padStart(2, '0');
+  let cur = -1;
+  const pick = (i, scroll) => {
+    if (i === cur || i < 0 || i >= n) return;
+    tiles[cur]?.classList.remove('is-sel'); cur = i;
+    const t = tiles[i]; t.classList.add('is-sel');
+    capT.textContent = t.dataset.title; capN.textContent = pad(i + 1) + ' / ' + pad(n); capD.textContent = t.dataset.desc || '';
+    if (scroll) t.scrollIntoView({ block: 'nearest', inline: 'nearest', behavior: 'smooth' });
+  };
+  tiles.forEach((t, i) => { t.addEventListener('focus', () => pick(i)); t.addEventListener('mouseenter', () => pick(i)); });
+  // 손가락으로 줄을 밀면 왼쪽 끝에 붙은 카드를 고른다
+  let raf = 0;
+  row.addEventListener('scroll', () => { cancelAnimationFrame(raf); raf = requestAnimationFrame(() => {
+    const x = row.getBoundingClientRect().left + 20;
+    let best = 0, d = 1e9; tiles.forEach((t, i) => { const dd = Math.abs(t.getBoundingClientRect().left - x); if (dd < d) { d = dd; best = i; } });
+    pick(best);
+  }); }, { passive: true });
+  row.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') { e.preventDefault(); const i = Math.max(0, Math.min(n - 1, cur + (e.key === 'ArrowRight' ? 1 : -1))); tiles[i].focus({ preventScroll: true }); pick(i, true); }
+  });
+  pick(0);
+})();
+</script>
 {{ end }}

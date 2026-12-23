@@ -1,0 +1,8 @@
+// sfx_squish_wet — Sticky slime / cream squish and bubble pop.
+bpm = 60
+h = trigger(0.1)
+sw = ar(h, 0.012, 0.18)
+goo = (noise(0, 0, 53) |> bp(@, 520 + sw * 1350, 1.5)) * ar(h, 0.008, 0.24) * 0.72
+bub = sine(220 + sw * 460) * ar(h, 0.002, 0.09) * 0.35
+mix = (goo + bub) * 0.52 |> hp(@, 80)
+out(mix, mix)

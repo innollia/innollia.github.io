@@ -1,0 +1,11 @@
+// wall_step_2 — higher modal variation on red acrylic/metal wall-run panel (0.16s)
+bpm = 60
+
+p_env = ar(trigger(0.5), 0.0007, 0.012)
+thump = sine(200 + p_env * 275) * ar(trigger(0.5), 0.001, 0.028) * 0.21
+panel_l = (sine(455) * 0.36 + sine(740) * 0.32 + tri(1340) * 0.28) * ar(trigger(0.5), 0.001, 0.050) * 0.20
+panel_r = (sine(458) * 0.36 + sine(745) * 0.32 + tri(1349) * 0.28) * ar(trigger(0.5), 0.001, 0.050) * 0.20
+slap_l = noise(0, 0, 307) * ar(trigger(0.5), 0.0005, 0.021) * 0.95 |> bp(@, 2750, 0.95) |> hp(@, 820)
+slap_r = noise(0, 0, 881) * ar(trigger(0.5), 0.0005, 0.021) * 0.95 |> bp(@, 2750, 0.95) |> hp(@, 820)
+
+out(stereo(thump + panel_l + slap_l, thump + panel_r + slap_r) * 0.68 |> hp(@, 135))

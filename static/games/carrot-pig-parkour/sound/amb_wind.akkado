@@ -1,0 +1,14 @@
+// amb_wind — high-rise rooftop breeze loop (6.0s)
+bpm = 60
+
+gust = sine(0.166667) * 0.55 + sine(0.333333) * 0.30 + sine(0.5) * 0.15
+cut_body = gust * 320 + 760
+cut_air = sine(0.333333) * 480 + 2400
+
+body_l = noise(0, 0, 131) * 0.36 |> bp(@, cut_body, 0.85) |> hp(@, 130)
+body_r = noise(0, 0, 883) * 0.36 |> bp(@, cut_body, 0.85) |> hp(@, 130)
+
+air_l = noise(0, 0, 223) * 0.15 |> bp(@, cut_air, 1.2) |> hp(@, 950)
+air_r = noise(0, 0, 769) * 0.15 |> bp(@, cut_air, 1.2) |> hp(@, 950)
+
+out(stereo(body_l + air_l, body_r + air_r) * 0.92 |> hp(@, 100))

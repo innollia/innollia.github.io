@@ -1,0 +1,8 @@
+// sfx_crack_stress — Sharp internal fracture tick for bowling ball & crystal.
+bpm = 60
+h = trigger(0.1)
+tick = (noise(0, 0, 131) |> bp(@, 2900, 1.8)) * ar(h, 0.0002, 0.045) * 0.78
+snap_tone = (sine(1240) * 0.5 + sine(2180) * 0.3) * ar(h, 0.0003, 0.055) * 0.35
+body = sine(110 + ar(h, 0.0003, 0.02) * 260) * ar(h, 0.0004, 0.07) * 0.40
+mix = (tick + snap_tone + body) * 0.45 |> hp(@, 90)
+out(mix, mix)

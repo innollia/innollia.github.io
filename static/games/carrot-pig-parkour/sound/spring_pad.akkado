@@ -1,0 +1,18 @@
+// spring_pad — orange/red Runner's Vision boost jump pad launch (0.45s)
+bpm = 60
+
+punch_env = ar(trigger(0.5), 0.001, 0.045)
+punch = sine(64 + punch_env * 135) * ar(trigger(0.5), 0.001, 0.10) * 0.38
+
+rise = 1.0 - ar(trigger(0.5), 0.001, 0.28)
+sw_env = ar(trigger(0.5), 0.004, 0.33)
+freq_l = 210 + rise * 670
+freq_r = freq_l * 1.004
+coil_l = (tri(freq_l) * 0.55 + saw(freq_l) * 0.25 + sine(freq_l * 1.5) * 0.35) * sw_env * 0.30 |> lp(@, 1200 + rise * 3600, 1.1) |> hp(@, 140)
+coil_r = (tri(freq_r) * 0.55 + saw(freq_r) * 0.25 + sine(freq_r * 1.5) * 0.35) * sw_env * 0.30 |> lp(@, 1200 + rise * 3600, 1.1) |> hp(@, 140)
+
+jet_env = ar(trigger(0.5), 0.01, 0.29)
+jet_l = noise(0, 0, 163) * jet_env * 0.30 |> bp(@, 520 + rise * 2800, 1.1) |> hp(@, 220)
+jet_r = noise(0, 0, 727) * jet_env * 0.30 |> bp(@, 520 + rise * 2800, 1.1) |> hp(@, 220)
+
+out(stereo(punch + coil_l + jet_l, punch + coil_r + jet_r) * 0.84 |> hp(@, 50))

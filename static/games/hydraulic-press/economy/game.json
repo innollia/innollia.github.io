@@ -1,0 +1,317 @@
+{
+  "name": "유압프레스 시뮬 (tactile-ruin-arcade/01)",
+  "kit_version": "0.1.0",
+  "as_of": "2026-11-27",
+  "root": "..",
+  "doc": "economy/economy.md",
+  "_안내": "화폐·상점이 없는 순수 촉각 파괴 시뮬레이터. 8종 물성 시편 중 1개 완파 사이클을 1 E로 두고, 유압 레버 입력 반응 시간·파열/폭발 운반체 강도·물성 간 파괴 압력 대비·비복원 시편 수집·80T 과부하 및 취성 균열 예고 창·벽시계 호출 규칙을 검사한다.",
+  "unit": {
+    "E": "물성 시편 1개 거치 → 유압 하강·압축 → 임계 파열/완파 판정까지 1사이클 (전체 수집 목표 = 8 E)",
+    "y_crush": "1 E당 시편 파괴 수집 1건 (총 8종)"
+  },
+  "constants": {
+    "ANVIL_Y": {
+      "source": "game.js:9",
+      "value": 446
+    },
+    "RAM_MIN_Y": {
+      "source": "game.js:11",
+      "value": 128
+    },
+    "BOWLING_BRACE_SLOW": {
+      "source": "game.js:12",
+      "regex": "const BOWLING_BRACE_SLOW = ([0-9.]+);",
+      "value": 0.34
+    },
+    "FINALE_DURATION_S": {
+      "source": "game.js:13",
+      "regex": "const FINALE_DURATION_S = ([0-9.]+);",
+      "value": 3.0
+    },
+    "PUMP_CAP_TURBO": {
+      "source": "game.js:76",
+      "name": "pumpCap",
+      "value": 250
+    },
+    "PUMP_CAP_NORMAL": {
+      "source": "game.js:1491",
+      "regex": "pumpCap === (\\d+)",
+      "value": 80
+    },
+    "PRESS_SPEED": {
+      "source": "game.js:611",
+      "regex": "let speed = targetLever \\* (\\d+);",
+      "value": 195
+    },
+    "RETRACT_SPEED": {
+      "source": "game.js:636",
+      "regex": "const speed = targetLever \\* (\\d+);",
+      "value": 240
+    },
+    "SPECIMEN_COUNT": {
+      "source": "specimens.js:4",
+      "regex": "id: '(duck)'",
+      "pick": "8",
+      "optional": false
+    },
+    "DUCK_REST_H": {
+      "source": "specimens.js:11",
+      "regex": "id: 'duck'[\\s\\S]*?restHeight: (\\d+)",
+      "value": 104
+    },
+    "DUCK_MIN_H": {
+      "source": "specimens.js:13",
+      "regex": "id: 'duck'[\\s\\S]*?minThickness: (\\d+)",
+      "value": 11
+    },
+    "DUCK_RUPTURE_SQUISH": {
+      "source": "specimens.js:15",
+      "regex": "id: 'duck'[\\s\\S]*?ruptureSquish: ([0-9.]+)",
+      "value": 0.78
+    },
+    "CAN_BUCKLE_SQUISH": {
+      "source": "specimens.js:31",
+      "regex": "buckleSquish: ([0-9.]+)",
+      "value": 0.14
+    },
+    "CAN_RUPTURE_SQUISH": {
+      "source": "specimens.js:32",
+      "regex": "id: 'can'[\\s\\S]*?ruptureSquish: ([0-9.]+)",
+      "value": 0.36
+    },
+    "CRAYON_EXTRUDE_SQUISH": {
+      "source": "specimens.js:47",
+      "regex": "extrudeSquish: ([0-9.]+)",
+      "value": 0.16
+    },
+    "BOWLING_REST_H": {
+      "source": "specimens.js:72",
+      "regex": "id: 'bowling'[\\s\\S]*?restHeight: (\\d+)",
+      "value": 124
+    },
+    "BOWLING_MIN_H": {
+      "source": "specimens.js:74",
+      "regex": "id: 'bowling'[\\s\\S]*?minThickness: (\\d+)",
+      "value": 18
+    },
+    "BOWLING_SHATTER_SQUISH": {
+      "source": "specimens.js:76",
+      "regex": "id: 'bowling'[\\s\\S]*?shatterSquish: ([0-9.]+)",
+      "value": 0.34
+    },
+    "BOWLING_SHATTER_TONS": {
+      "source": "game.js:817",
+      "regex": "currentTons >= (214)",
+      "value": 214
+    },
+    "CRYSTAL_SHATTER_SQUISH": {
+      "source": "specimens.js:105",
+      "regex": "id: 'crystal'[\\s\\S]*?shatterSquish: ([0-9.]+)",
+      "value": 0.4
+    },
+    "CRYSTAL_SHATTER_TONS": {
+      "source": "game.js:832",
+      "regex": "currentTons >= (142)",
+      "value": 142
+    },
+    "SPRING_SNAP_SQUISH": {
+      "source": "specimens.js:120",
+      "regex": "snapSquish: ([0-9.]+)",
+      "value": 0.88
+    },
+    "SPRING_SNAP_TONS": {
+      "source": "game.js:841",
+      "regex": "currentTons >= (182)",
+      "value": 182
+    },
+    "CAKE_RES_BASE": {
+      "source": "game.js:443",
+      "regex": "return ([0-9.]+) \\+ s \\* 5\\.8;",
+      "value": 0.6
+    },
+    "CAKE_RES_SLOPE": {
+      "source": "game.js:443",
+      "regex": "return 0\\.6 \\+ s \\* ([0-9.]+);",
+      "value": 5.8
+    },
+    "CAKE_SPLAT_SQUISH": {
+      "source": "game.js:794",
+      "regex": "else if \\(spec\\.id === 'cake'\\)[\\s\\S]*?!st\\.residueStamped && st\\.squish > ([0-9.]+)",
+      "value": 0.68
+    },
+    "CRACK_START_TONS": {
+      "source": "game.js:142",
+      "regex": "lastCrackTons: (\\d+)",
+      "value": 19
+    },
+    "BOWLING_CRACK_STEP_TONS": {
+      "source": "game.js:806",
+      "regex": "st\\.lastCrackTons = currentTons \\+ (\\d+);",
+      "value": 10
+    },
+    "SAFE_RAM_GAP": {
+      "source": "game.js:198",
+      "regex": "ANVIL_Y - spec\\.restHeight - (\\d+)",
+      "value": 24
+    },
+    "RUBBER_THROTTLE_MS": {
+      "source": "audio.js:157",
+      "regex": "_throttle\\('rubber', (\\d+)\\)",
+      "value": 145
+    }
+  },
+  "assumptions": {
+    "T_E_s": {
+      "value": 12.0,
+      "note": "시편 1개 선택·하강·완파·복귀까지 한 사이클 평균 시간 가정(실측 전)"
+    },
+    "aim_select_s": {
+      "value": 0.55,
+      "note": "레버 조작 시작 또는 시편 교체 클릭 준비 시간 가정"
+    },
+    "lever_release_s": {
+      "value": 0.22,
+      "note": "고압 균열음 인지 후 레버/스페이스를 떼어 정지시키는 인간 반응 탈출 시간 가정"
+    },
+    "load_slowdown_avg": {
+      "value": 0.45,
+      "note": "고압 취성 시편(볼링공·크리스탈) 압축 구간에서의 평균 하강 속도 감쇠율 가정"
+    }
+  },
+  "currencies": [
+    {
+      "id": "crush",
+      "label": "완파 시편",
+      "yield_E": 1
+    }
+  ],
+  "defs": {
+    "contact_delay_s": "SAFE_RAM_GAP / PRESS_SPEED",
+    "duck_crush_stroke_px": "(DUCK_REST_H - DUCK_MIN_H) * DUCK_RUPTURE_SQUISH",
+    "t_r_duck_s": "(SAFE_RAM_GAP + duck_crush_stroke_px) / PRESS_SPEED",
+    "first_reward_est_s": "aim_select_s + contact_delay_s + 0.12 * (DUCK_REST_H - DUCK_MIN_H) / PRESS_SPEED",
+    "bowling_crush_px": "(BOWLING_REST_H - BOWLING_MIN_H) * BOWLING_SHATTER_SQUISH",
+    "bowling_lead_s": "bowling_crush_px / (PRESS_SPEED * load_slowdown_avg * BOWLING_BRACE_SLOW) * ((BOWLING_SHATTER_TONS - CRACK_START_TONS) / BOWLING_SHATTER_TONS)",
+    "cake_splat_tons": "CAKE_RES_BASE + CAKE_SPLAT_SQUISH * CAKE_RES_SLOPE",
+    "duck_rupture_tons": "3.5 + (DUCK_RUPTURE_SQUISH ** 1.75) * 62",
+    "empty_gap_retract_s": "(ANVIL_Y - RAM_MIN_Y) / RETRACT_SPEED + contact_delay_s"
+  },
+  "bands": {},
+  "rows": [
+    {
+      "id": "HP01",
+      "group": "L1 한 입",
+      "label": "주 작업 반응 시간 (레버 하강 → 고무 오리 완파)",
+      "check": "band",
+      "unit": "s",
+      "value": "t_r_duck_s",
+      "band": "L1.t_r",
+      "memo": "초기 유격 24 px + 파열 변위 72.5 px를 기본 하강 속도 195 px/s로 누르는 1회 주 압축 동작"
+    },
+    {
+      "id": "HP02",
+      "group": "L1 한 입",
+      "label": "첫 감각 보상 지연 (시작 → 첫 접촉·압축음)",
+      "check": "band",
+      "unit": "s",
+      "value": "first_reward_est_s",
+      "band": "L1.first_reward_s",
+      "memo": "시작 직후 기본 거치된 고무 오리에 레버/스페이스를 누르면 1 s 안에 즉시 접촉·압축 피드백 발생"
+    },
+    {
+      "id": "HP03",
+      "group": "L1 한 입",
+      "label": "미세 압축 즉각 감각 표현 (S 채널)",
+      "check": "intensity",
+      "effort_E": 0.1,
+      "senses": 3,
+      "trace": false,
+      "memo": "스프라이트 등비율 찌그러짐(시각) + 물성별 스퀴즈/좌굴/크랙 OGG(청각) + 유압 부하 진동(몸 반응)"
+    },
+    {
+      "id": "HP04",
+      "group": "L2 바퀴",
+      "label": "시편 1개 완파 클라이맥스 표현 (R·D 채널)",
+      "check": "intensity",
+      "effort_E": 1.0,
+      "senses": 3,
+      "trace": true,
+      "memo": "히트스톱·파편 비산·충격파 링 + 파열 폭발음 + 카메라 셰이크, 모루 위 잔해 스탬프와 상단 진행 점·다음 시편 진행 버튼이 활성화된다"
+    },
+    {
+      "id": "HP05",
+      "group": "L2 바퀴",
+      "label": "전 물성 8/8 완파 달성 표현",
+      "check": "intensity",
+      "effort_E": 8.0,
+      "senses": 3,
+      "trace": true,
+      "permanent": true,
+      "cutscene": true,
+      "memo": "8/8 완파 시 3 s 스킵 가능 축포·황금 하프톤 스포트라이트·전용 팡파르(sfx_finale)가 재생되고, 모루 전면 황동 마스터 명판(8/8 MASTER)·카운터 테두리·모루 잔해가 영구 각인된다"
+    },
+    {
+      "id": "HP06",
+      "group": "L2 바퀴",
+      "label": "작업 중 최대 빈 구간 (피스톤 완전 복귀 후 재접촉)",
+      "check": "band",
+      "unit": "s",
+      "value": "empty_gap_retract_s",
+      "band": "L2.empty_gap_s",
+      "memo": "모루 끝에서 최상단까지 올리고 다음 시편에 다시 닿기까지 양(+) 사건 공백 ≤ 1.5 s"
+    },
+    {
+      "id": "HP07",
+      "group": "L3 물성 대비·발견",
+      "label": "파괴 임계 톤수 대비 (볼링공 대폭발 / 생크림 케이크)",
+      "check": "contrast",
+      "value": "BOWLING_SHATTER_TONS",
+      "previous": "cake_splat_tons",
+      "hint": true,
+      "memo": "힌트: 시편 태그('초고압 · 대폭발파쇄'), 아날로그 게이지 150~250T 적색 위험 아크, 19T부터 누적되는 균열선과 응력음, 80T 모드 한계 안내"
+    },
+    {
+      "id": "HP08",
+      "group": "L3 물성 대비·발견",
+      "label": "파괴 임계 톤수 대비 (강철 용수철 파단 / 고무 오리 파열)",
+      "check": "contrast",
+      "value": "SPRING_SNAP_TONS",
+      "previous": "duck_rupture_tons",
+      "hint": true,
+      "memo": "힌트: 80T 일반 모드에서는 용수철이 파단되지 않고 탄성 반발(ELASTIC RECOIL)하며 250T 터보 전환 힌트가 뜬다"
+    },
+    {
+      "id": "HP09",
+      "group": "L3 물성 대비·발견",
+      "label": "8종 물성 시편 비복원 파괴 수집",
+      "check": "drought",
+      "random": {
+        "kind": "deterministic"
+      },
+      "saved": true,
+      "memo": "1/8부터 현재 시편을 완파할 때마다 '다음 시편' 버튼이 해금되어 8종을 결정적 순서로 빠짐없이 수집한다(무작위 추첨 없음)"
+    },
+    {
+      "id": "HP10",
+      "group": "위기와 위협",
+      "label": "볼링공 초고압 파쇄 예고 창 (19T 첫 균열 → 214T 폭발)",
+      "check": "crisis",
+      "lead_s": "bowling_lead_s",
+      "escape_s": "lever_release_s",
+      "memo": "19T부터 황색/주황 균열선과 파편·응력음이 10T 간격으로 누적되고 고압 저지 감속(BOWLING_BRACE_SLOW 0.34)과 120T+ 진동이 1.1 s 예고 창을 제공해 레버를 놓아 멈출 수 있다"
+    },
+    {
+      "id": "HP11",
+      "group": "전 층 불변 규칙",
+      "label": "벽시계 시간 호출 검사",
+      "check": "rule",
+      "rule": "N1 벽시계 보상 없음",
+      "grep": {
+        "glob": "*.js",
+        "pattern": "Date\\.now\\(|new Date\\("
+      },
+      "max": 0,
+      "memo": "일일 보상·실시간 쿨타임 등 벽시계 시각에 묶인 보상이 0건인지 확인"
+    }
+  ]
+}

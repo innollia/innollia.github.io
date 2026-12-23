@@ -1,0 +1,10 @@
+// sfx_shatter_heavy — Catastrophic high-tonnage shatter explosion & flying debris.
+bpm = 60
+h = trigger(0.1)
+pe = ar(h, 0.0008, 0.14)
+boom = sine(38 + pe * 135) * ar(h, 0.001, 0.55) * 0.72
+crunch = (noise(0, 0, 173) |> lp(@, 2800, 0.8) |> hp(@, 180)) * ar(h, 0.0006, 0.18) * 0.78
+shards = (noise(0, 0, 313) |> bp(@, 3600, 0.9)) * ar(h, 0.015, 0.85) * 0.42
+ring = (sine(148) * 0.45 + sine(312) * 0.25 + sine(620) * 0.12) * ar(h, 0.002, 0.95) * 0.30
+mix = (boom + crunch + shards + ring) * 0.42 |> hp(@, 36)
+out(mix, mix)

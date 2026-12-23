@@ -1,0 +1,8 @@
+// sfx_click — Heavy steel switch click.
+bpm = 60
+h = trigger(0.1)
+pe = ar(h, 0.0005, 0.015)
+thump = sine(180 + pe * 520) * ar(h, 0.0005, 0.032) * 0.55
+tick = (noise(0, 0, 13) |> bp(@, 2800, 1.2)) * ar(h, 0.0003, 0.020) * 0.65
+mix = (thump + tick) * 0.48 |> hp(@, 60)
+out(mix, mix)

@@ -1,0 +1,364 @@
+* {
+  box-sizing: border-box;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+}
+
+html, body {
+  margin: 0;
+  padding: 0;
+  width: 100vw;
+  height: 100vh;
+  overflow: hidden;
+  background: #1a0d14;
+  font-family: 'Gowun Batang', serif;
+  color: #f8efdf;
+  touch-action: none;
+}
+
+#viewport {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+}
+
+#stage {
+  position: relative;
+  width: 960px;
+  height: 600px;
+  flex-shrink: 0;
+  overflow: hidden;
+  background: #472a23;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.88);
+  transform-origin: center center;
+}
+
+#game-canvas,
+#fx-canvas {
+  position: absolute;
+  inset: 0;
+  width: 960px;
+  height: 600px;
+  display: block;
+}
+
+#game-canvas {
+  z-index: 1;
+  cursor: none;
+}
+
+#fx-canvas {
+  z-index: 2;
+  pointer-events: none;
+}
+
+/* ─── 글자 없는 원형 메달 아이콘 버튼 (medallion_plum / medallion_gold) ─── */
+.coin-btn {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-image: url('assets/ui/medallion_plum.png');
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  filter: drop-shadow(0 2px 4px rgba(20, 8, 8, 0.45));
+  transition: transform 0.12s ease, filter 0.14s ease;
+}
+
+.coin-btn:hover {
+  transform: translateY(-1px) scale(1.06);
+  filter: drop-shadow(0 4px 6px rgba(20, 8, 8, 0.58)) brightness(1.08);
+}
+
+.coin-btn:active {
+  transform: scale(0.95);
+}
+
+.coin-btn.active,
+.coin-next {
+  background-image: url('assets/ui/medallion_gold.png');
+  filter: drop-shadow(0 3px 5px rgba(20, 8, 8, 0.52)) brightness(0.92) contrast(1.06);
+}
+
+.coin-btn.active .coin-icon {
+  filter: drop-shadow(0 0 1.2px #331c12) drop-shadow(0 1px 2px rgba(43, 24, 16, 0.72)) contrast(1.16);
+}
+
+#stage.is-start #util-corner,
+#stage.is-start #tool-bar,
+#stage.is-start #ruin-corner {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#util-corner,
+#tool-bar,
+#ruin-corner {
+  transition: opacity 0.28s ease;
+}
+
+.coin-icon {
+  width: 21px;
+  height: 21px;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+/* ─── 좌상단 유틸 3개: 배경 벽 여백에 조용히 띄움 ─── */
+#util-corner {
+  position: absolute;
+  left: 12px;
+  top: 12px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+#util-corner .coin-btn {
+  width: 32px;
+  height: 32px;
+  opacity: 0.92;
+}
+
+#util-corner .coin-icon {
+  width: 18px;
+  height: 18px;
+}
+
+/* ─── 좌하단 도구 아이콘 ─── */
+#tool-bar {
+  position: absolute;
+  left: 16px;
+  bottom: 14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+#tool-bar .coin-btn {
+  width: 42px;
+  height: 42px;
+}
+
+#tool-bar .coin-icon {
+  width: 24px;
+  height: 24px;
+}
+
+/* ─── 우하단 미니멀 진행 도트(읽기 전용) + 원형 진행 링 + 다음 화살표 ─── */
+#ruin-corner {
+  position: absolute;
+  right: 16px;
+  bottom: 14px;
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.stage-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  pointer-events: none;
+}
+
+.stage-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1.5px solid #e6ba6c;
+  background: rgba(64, 29, 48, 0.78);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 1px 2px rgba(20, 8, 8, 0.55));
+  transition: transform 0.16s ease, background 0.16s ease;
+}
+
+.stage-dot.current {
+  width: 11px;
+  height: 11px;
+  border-color: #331c12;
+  background: #efc06e;
+  transform: scale(1.12);
+}
+
+.stage-dot.ruined {
+  width: 15px;
+  height: 15px;
+  border: 0;
+  background: transparent;
+}
+
+.stage-dot-seal {
+  width: 15px;
+  height: 15px;
+  object-fit: contain;
+  display: block;
+}
+
+#stage.all-ruined .stage-dots {
+  filter: drop-shadow(0 0 6px rgba(239, 192, 110, 0.72));
+}
+
+#ruin-ring-wrap {
+  position: relative;
+  width: 48px;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 3px 5px rgba(20, 8, 8, 0.48));
+}
+
+#ruin-ring {
+  width: 48px;
+  height: 48px;
+  display: block;
+}
+
+.ruin-seal {
+  position: absolute;
+  inset: 7px;
+  width: 34px;
+  height: 34px;
+  object-fit: contain;
+  pointer-events: none;
+  animation: stampPop 0.28s cubic-bezier(0.2, 1.35, 0.4, 1);
+}
+
+@keyframes stampPop {
+  0% { transform: scale(1.8) rotate(-18deg); opacity: 0; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+
+.coin-next {
+  width: 42px;
+  height: 42px;
+}
+
+.coin-next .coin-icon {
+  width: 22px;
+  height: 22px;
+  animation: pulseNext 1.6s ease-in-out infinite;
+}
+
+@keyframes pulseNext {
+  0%, 100% { transform: translateX(0); }
+  50% { transform: translateX(3px); }
+}
+
+.hidden {
+  display: none !important;
+}
+
+/* ─── Start Overlay (panel_start.png + 밀랍 봉인 버튼) ─── */
+#start-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 10, 16, 0.56);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+#start-overlay.closing {
+  opacity: 0;
+  transform: scale(1.03);
+  pointer-events: none;
+}
+
+.start-panel {
+  position: relative;
+  width: 410px;
+  height: 480px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.72));
+}
+
+.start-panel-bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.start-card-body {
+  position: relative;
+  z-index: 1;
+  width: 280px;
+  padding-top: 28px;
+  text-align: center;
+}
+
+.start-title {
+  margin: 0 0 24px;
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+  color: #fff4e6;
+  text-shadow: 0 2px 6px rgba(20, 6, 12, 0.75);
+}
+
+.wax-start-btn {
+  position: relative;
+  width: 104px;
+  height: 104px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  filter: drop-shadow(0 8px 16px rgba(20, 6, 12, 0.65));
+  transition: transform 0.14s ease, filter 0.14s ease;
+}
+
+.wax-start-btn:hover {
+  transform: scale(1.07);
+  filter: drop-shadow(0 10px 20px rgba(20, 6, 12, 0.78)) brightness(1.08);
+}
+
+.wax-start-btn:active {
+  transform: scale(0.96);
+}
+
+.wax-seal-img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  pointer-events: none;
+}
+
+.wax-start-label {
+  position: relative;
+  z-index: 1;
+  font-family: inherit;
+  font-size: 13.5px;
+  font-weight: 700;
+  color: #fce2b6;
+  text-shadow: 0 1px 3px rgba(32, 10, 8, 0.85);
+}

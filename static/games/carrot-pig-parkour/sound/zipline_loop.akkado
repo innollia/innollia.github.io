@@ -1,0 +1,23 @@
+// zipline_loop — high-speed steel cable glide friction & wind whistle (2.0s)
+// LFOs are 0.5, 1.5, 3.0 Hz -> whole cycles in 2.0s.
+bpm = 60
+
+wire_mod = sine(1.5) * 85 + 760
+zing_mod = sine(3.0) * 140 + 1620
+rush_mod = sine(0.5) * 280 + 1150
+
+wire_l = noise(0, 0, 331) * 0.24 |> bp(@, wire_mod, 6.5) |> hp(@, 240)
+wire_r = noise(0, 0, 859) * 0.24 |> bp(@, wire_mod, 6.5) |> hp(@, 240)
+
+zing_l = noise(0, 0, 419) * 0.16 |> bp(@, zing_mod, 7.5) |> hp(@, 600)
+zing_r = noise(0, 0, 947) * 0.16 |> bp(@, zing_mod, 7.5) |> hp(@, 600)
+
+// Subtle metallic cable singing harmonic (detuned L/R) + pulley shimmer
+hum_l = (sine(520 + sine(3.0) * 12) * 0.035 + tri(1040) * 0.015) * (0.8 + sine(1.5) * 0.2)
+hum_r = (sine(523 + sine(3.0) * 12) * 0.035 + tri(1044) * 0.015) * (0.8 + sine(1.5) * 0.2)
+
+rush_l = noise(0, 0, 503) * 0.14 |> bp(@, rush_mod, 1.1) |> hp(@, 300)
+rush_r = noise(0, 0, 677) * 0.14 |> bp(@, rush_mod, 1.1) |> hp(@, 300)
+
+cable = stereo(wire_l + zing_l + hum_l + rush_l, wire_r + zing_r + hum_r + rush_r) * 0.85 |> hp(@, 160)
+out(cable)

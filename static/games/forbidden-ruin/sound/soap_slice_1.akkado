@@ -1,0 +1,13 @@
+// soap_slice_1 — 고체 비누를 칼날로 얇게 깎아내는 ASMR 사각사각 컷팅음 변형 1 (0.26s)
+bpm = 60
+h = trigger(0.2)
+env = ar(h, 0.012, 0.22)
+sw = ar(h, 0.018, 0.18)
+// 고체 비누가 칼날에 밀려 얇게 말려 나오며 끊어지는 사각사각 리듬 그레인
+gr = noise(138, 0, 733) * 0.5 + 0.5
+flake = gr * gr * 0.55 + 0.45
+slice = (noise(0, 0, 743) |> bp(@, 1750 + sw * 1550, 1.55)) * flake * env * 0.86
+soap_body = (noise(0, 0, 751) |> bp(@, 860 + sw * 280, 2.4)) * env * 0.42
+crisp = (noise(0, 0, 761) |> hp(@, 4600)) * gr * env * 0.30
+mix = (slice + soap_body + crisp) * 0.54 |> hp(@, 160)
+out(mix, mix)

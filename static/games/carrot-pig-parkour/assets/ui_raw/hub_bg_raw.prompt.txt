@@ -1,0 +1,29 @@
+[IMAGE] One standalone game hub background illustration in a 16:10 landscape format, depicting a sunny rooftop parkour course on modern skyscrapers.
+[SCENE] A wide view across white concrete rooftops spanning the center and both sides of the frame, with vivid vermilion and orange running ramps, red wall-run panels, and red zipline cables connecting the rooftops. Clear blue midday sky. Strong perspective recedes across the rooftops; pale sky-blue shadows fall across the white building surfaces. No people or animals.
+[RENDERING] Use crisp sports-anime background illustration with clean, readable architectural shapes.
+Use fresh white concrete, saturated vermilion and orange course elements, and clear blue shadows.
+Keep rooftop surfaces and background forms simple, with visual detail concentrated on the ramps, wall panels, and cables.
+No scenery beyond the rooftops and clear sky.
+[EMPTY] Keep open blue sky visible between rooftop forms and leave broad, unmarked white rooftop areas between course elements.
+[PALETTE] Pure white, vermilion red, orange, clear sky blue, pale sky blue.
+[NEGATIVE]
+No over-rendering: no painted texture on every surface, no object-by-object drawing of foliage, rocks, water, sky or background.
+No hyper-detailed fur, bark, stone, or leaf rendering; a few confident marks stand for each.
+No sky gradients, no cloud detail, no glow around the sun, moon, or lights.
+No glossy digital painting, no airbrushed smooth gradients, no plastic or waxy skin.
+No bloom, lens flare, god rays, or haze unless the subject asks for them.
+No shallow depth of field, bokeh, or photographic blur.
+No 3D render look, no subsurface skin sheen, no CGI lighting.
+No evenly spread detail; detail sits in one or two places only.
+No perfectly symmetrical faces, poses, or compositions.
+No generic fantasy decoration: floating particles, sparkles, magic circles, random runes or glyphs.
+No extra eyes, mouths, faces, limbs, or tentacles; no melted or fused anatomy; hands have the correct number of fingers.
+No characters, animals, or props that the subject did not ask for.
+No text, letters, captions, title, signature, monogram, watermark, logo, frame, or border.
+No oversaturated or neon color unless the style card asks for it.
+No muddy, smeared, or noisy surface texture.
+No pixel art, pixel grid, dithering, retro game filter, or artificial low resolution in the generated source artwork.
+No character redesign, alternate clothes, extra accessories, or inconsistent eye shape.
+No glowing CGI, glossy plastic skin, or excessive gradients.
+No background, ground plane, cast shadow, typography, or weapon trails baked into the sprite.
+No cropped anatomy, missing limbs, extra fingers, or sprite-sheet compositions.

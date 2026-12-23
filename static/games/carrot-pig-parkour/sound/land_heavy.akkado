@@ -1,0 +1,15 @@
+// land_heavy — high-drop concrete roof-slab impact thud + concrete gravel crunch (0.42s)
+bpm = 60
+
+p_env = ar(trigger(0.5), 0.001, 0.060)
+slab = sine(48 + p_env * 125) * ar(trigger(0.5), 0.002, 0.24) * 0.36
+body = tri(96 + p_env * 90) * ar(trigger(0.5), 0.002, 0.13) * 0.22
+
+crunch_l = noise(0, 0, 149) * ar(trigger(0.5), 0.001, 0.11) * 0.92 |> lp(@, 2600, 0.85) |> hp(@, 200)
+crunch_r = noise(0, 0, 677) * ar(trigger(0.5), 0.001, 0.11) * 0.92 |> lp(@, 2600, 0.85) |> hp(@, 200)
+
+grit_env = ar(trigger(0.5), 0.012, 0.16)
+grit_l = noise(0, 0, 353) * grit_env * 0.42 |> bp(@, 1350, 1.0)
+grit_r = noise(0, 0, 829) * grit_env * 0.42 |> bp(@, 1350, 1.0)
+
+out(stereo(slab + body + crunch_l + grit_l, slab + body + crunch_r + grit_r) * 0.68 |> hp(@, 44))
