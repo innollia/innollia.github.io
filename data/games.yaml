@@ -7,6 +7,7 @@
 #   hidden: true  잔인하거나 선정적인 게임. 목록에 안 나오고 주소를 아는 사람만 들어온다.
 #                 게임 index.html의 <head>에도 <meta name="robots" content="noindex, nofollow">를 넣는다
 #   share: 공유 카드 그림(1200x630 권장, 없으면 thumb)
+#   pc: true  폰에서는 못 하는 게임(키보드·마우스 전용). 카드에 PC 표시가 붙는다
 - slug: still-raining
   title: still raining
   desc: 비가 그치지 않는 학교 복도에서 시작하는 1인칭 드림코어 걷기 게임. 웹 3D(PICO-8 16색 느낌). 화살표나 W/S로 걷고 화면을 누르면 마우스로 둘러본다. 폰은 왼손으로 끌어 걷고 오른손으로 끌어 둘러본다.
@@ -110,6 +111,18 @@
 - slug: procedural-creature
   title: 프로시저럴 생물
   thumb: /games/thumbs/procedural-creature.webp
+- slug: marble-sandbox
+  title: 구슬 샌드박스
+  thumb: /games/thumbs/marble-sandbox.webp
+  pc: true
+- slug: factory-flow
+  title: 흐름 공장
+  thumb: /games/thumbs/factory-flow.webp
+  pc: true
+- slug: factory-loop
+  title: 꼬임 컨베이어
+  thumb: /games/thumbs/factory-loop.webp
+  pc: true
 - slug: jijeok
   title: 지적 하나 더
   desc: 고어 블랙코미디 미니게임. 도구를 골라 지적을 하나씩 처리한다. 피가 나옵니다.

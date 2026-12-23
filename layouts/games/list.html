@@ -17,7 +17,7 @@
     <a class="sw-tile" role="listitem" href="{{ .url | default $dir }}" data-i="{{ add $i 1 }}" data-title="{{ .title }}" data-desc="{{ .desc }}">
       {{- with .thumb }}<img src="{{ if hasPrefix . "/" }}{{ . }}{{ else }}{{ $dir }}{{ . }}{{ end }}" alt="" loading="{{ if lt $i 4 }}eager{{ else }}lazy{{ end }}">
       {{- else }}<span class="sw-noimg" style="--h:{{ mod (mul (add $i 3) 47) 360 }}">{{ substr .title 0 1 }}</span>{{ end }}
-      <span class="sw-name">{{ .title }}</span>
+      {{ if .pc }}<span class="sw-pc">PC</span>{{ end }}<span class="sw-name">{{ .title }}</span>
     </a>
     {{- end }}
   </div>
@@ -31,7 +31,7 @@
     <a class="sw-cell" href="{{ .url | default $dir }}" title="{{ .title }}">
       {{- with .thumb }}<img src="{{ if hasPrefix . "/" }}{{ . }}{{ else }}{{ $dir }}{{ . }}{{ end }}" alt="" loading="lazy">
       {{- else }}<span class="sw-noimg" style="--h:{{ mod (mul (add $i 3) 47) 360 }}">{{ substr .title 0 1 }}</span>{{ end }}
-      <span class="sw-name">{{ .title }}</span>
+      {{ if .pc }}<span class="sw-pc">PC</span>{{ end }}<span class="sw-name">{{ .title }}</span>
     </a>
     {{- end }}
   </div>
@@ -59,6 +59,7 @@ article.post.sw{--sel:#00c3e3;--line:#ffffff33;--sub:#bbb;padding:18px 0 26px;ma
 .sw-h2{font-size:1.15em;font-weight:500;margin:26px 20px 10px;color:var(--sub)}
 .sw-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:10px;padding:0 20px}
 .sw-cell{aspect-ratio:1}
+.sw-pc{position:absolute;top:6px;right:6px;padding:1px 7px;border-radius:9px;background:#000c;color:#fff;font-size:.75em;font-weight:700;letter-spacing:.05em}
 .sw-cell .sw-name{font-size:.78em;padding:4px 5px}
 @media (hover:hover){.sw-tile:hover,.sw-cell:hover{border-color:var(--sel)}}
 </style>
